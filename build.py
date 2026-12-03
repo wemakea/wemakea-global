@@ -311,16 +311,21 @@ def page(code, d):
 </html>
 """
 
-# 문의 버튼: 메일은 공통, 그 밖의 창구는 언어별 (LINE·위챗은 ID 받으면 추가)
+# 문의 버튼: 메일은 공통, 그 밖의 창구는 언어별. qr = (이미지, 안내 문구)
 CONTACT = {
- "en": [("WhatsApp", "https://wa.me/821029622457"), ("LinkedIn", "https://www.linkedin.com/company/wemakea")],
- "jp": [],
- "tw": [],
- "cn": [],
+ "en": dict(links=[("WhatsApp", "https://wa.me/821029622457"), ("LinkedIn", "https://www.linkedin.com/company/wemakea")]),
+ "jp": dict(links=[("LINE", "https://line.me/ti/p/j8ke5rWX8a")], qr=("qr-line.png", "LINEで友だち追加")),
+ "tw": dict(links=[("LINE", "https://line.me/ti/p/j8ke5rWX8a")], qr=("qr-line.png", "掃描 QR Code 加入 LINE 好友")),
+ "cn": dict(links=[], qr=("qr-wechat.png", "微信扫一扫，添加好友")),
 }
-def contact_btns(code):
-    extra = "".join(f'<a class="btn ghost" href="{u}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in CONTACT.get(code, []))
-    return f'<div class="btns"><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a>{extra}</div>'
+def contact_btns(code, img="../img/"):
+    c = CONTACT.get(code, {})
+    extra = "".join(f'<a class="btn ghost" href="{u}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in c.get("links", []))
+    qr = ""
+    if c.get("qr"):
+        f, cap = c["qr"]
+        qr = f'<figure class="qr"><img src="{img}{f}" width="132" height="132" alt="{e(cap)}" loading="lazy"><figcaption>{e(cap)}</figcaption></figure>'
+    return f'<div class="btns"><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a>{extra}</div>{qr}'
 
 CASE_L = {
  "en": dict(back="All work", client="Client", year="Year", venue="Venue", works="What we did", more="More work", cta_h="Planning something similar in Korea?", cta="Tell us the date, city and number of guests. We will get back to you by email."),
@@ -374,7 +379,7 @@ def case(code, d, i):
 <div class="casebody"><p>{e(w['body'])}</p><div><h2>{e(L['works'])}</h2><ul>{works}</ul></div></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>{e(L['more'])}</h2><div class="work">{more}</div></div></section>
-<section class="band contact"><div class="wrap"><div><h2>{e(L['cta_h'])}</h2><p>{e(L['cta'])}</p>{contact_btns(code)}</div>
+<section class="band contact"><div class="wrap"><div><h2>{e(L['cta_h'])}</h2><p>{e(L['cta'])}</p>{contact_btns(code, "../../../img/")}</div>
 <dl><dt>{e(d['dl'][0][0])}</dt><dd>we@wma.co.kr</dd><dt>{e(d['dl'][1][0])}</dt><dd>+82 10 2962 2457</dd></dl></div></section>
 </main>
 <footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · {e(d['foot'])}</span><span>we can make a difference.</span></div></footer>
