@@ -259,6 +259,7 @@ def page(code, d):
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="naver-site-verification" content="81dca46389af91e035c1e5067e0186dd542d0600" />
 {robots}<title>{e(d['title'])}</title>
 <meta name="description" content="{e(d['desc'])}">
 <link rel="canonical" href="{SITE}/{code}/">
