@@ -243,7 +243,7 @@ def page(code, d):
           "telephone":"+82-10-2962-2457","foundingDate":"2018-11","areaServed":"KR","slogan":"we can make a difference.",
           "address":{"@type":"PostalAddress","streetAddress":"668 Jungang-daero, #407, Busanjin-gu","addressLocality":"Busan","addressCountry":"KR"}}
     nav = "".join(f'<a href="#{a}">{e(t)}</a>' for a, t in zip(["services","work","about","contact"], d["nav"]))
-    lang = "".join(f'<a href="/{c}/"{" aria-current=\"page\"" if c==code else ""}>{e(l)}</a>' for c, l in LANG_LABEL)
+    lang = "".join(f'<a href="../{c}/"{" aria-current=\"page\"" if c==code else ""}>{e(l)}</a>' for c, l in LANG_LABEL)
     lang += '<a href="https://wma.co.kr/" lang="ko">한국어</a>'
     facts = "".join(f"<div><b>{e(a)}</b><span>{e(b)}</span></div>" for a, b in d["facts"])
     svc = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["svc"])
