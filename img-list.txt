@@ -29,3 +29,4 @@ C031-hero 1600x900 https://cdn.imweb.me/thumbnail/20250410/4d238fcbfc52a.jpg
 C065-hero 1600x900 https://cdn.imweb.me/thumbnail/20260327/189e61f2c8984.jpg
 C075-hero 1600x900 https://cdn.imweb.me/thumbnail/20260903/054476f0cae7b.jpg
 F014-hero 1600x900 https://cdn.imweb.me/thumbnail/20260330/a27956e005d73.jpg
+logo orig https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png

@@ -4,8 +4,9 @@ Run: python3 build.py   (PREVIEW=1 adds noindex for the review stage)"""
 import html, json, os, re
 
 PREVIEW = os.environ.get("PREVIEW", "1") == "1"
-CDN = "https://cdn.imweb.me/thumbnail/"
-LOGO = "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png"
+CDN = "https://cdn.imweb.me/thumbnail/"  # source only; pages use ../img/
+LOGO_SRC = "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png"
+LOGO = "../img/logo.png"
 SITE = "https://wemakea.com"
 
 IMG = {
@@ -25,7 +26,7 @@ IMG = {
 
 LANGS = {
 "en": dict(
-  lang="en", hreflang="en", font="Inter", fontq="Inter:wght@400;500;600",
+  lang="en", hreflang="en", font='system-ui,-apple-system,"Segoe UI",Roboto,Arial',
   title="WE MAKE A | Event Agency, PCO & DMC in Korea",
   desc="WE MAKE A Co., Ltd. is a Korean PCO, PEO and DMC with offices in Seoul and Busan, planning and running corporate events, conferences, festivals, pop-up stores and event videos fully in-house.",
   name="WE MAKE A Co., Ltd.",
@@ -76,7 +77,7 @@ LANGS = {
   foot="Business reg. 298-87-03022",
 ),
 "jp": dict(
-  lang="ja", hreflang="ja", font="Noto Sans JP", fontq="Noto+Sans+JP:wght@400;500;700",
+  lang="ja", hreflang="ja", font='"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic UI","Yu Gothic",Meiryo,system-ui',
   title="WE MAKE A（ウィメイカー）| 韓国のイベント会社・PCO",
   desc="WE MAKE A（ウィメイカー）は韓国のイベント会社です。企業イベント、式典、国際会議、ポップアップストアの企画から映像制作、当日運営まで自社チームで行います。",
   name="WE MAKE A Co., Ltd.（ウィメイカー）",
@@ -127,7 +128,7 @@ LANGS = {
   foot="事業者登録番号 298-87-03022",
 ),
 "tw": dict(
-  lang="zh-Hant-TW", hreflang="zh-Hant-TW", font="Noto Sans TC", fontq="Noto+Sans+TC:wght@400;500;700",
+  lang="zh-Hant-TW", hreflang="zh-Hant-TW", font='"PingFang TC","Microsoft JhengHei","Noto Sans TC",system-ui',
   title="維美創 WE MAKE A | 韓國活動企劃・獎勵旅遊・PCO",
   desc="維美創 WE MAKE A 是韓國的活動企劃公司，提供企業活動、獎勵旅遊團體活動、節慶、快閃店與影像製作，從企劃到現場執行一站式服務。",
   name="維美創 WE MAKE A Co., Ltd.",
@@ -178,7 +179,7 @@ LANGS = {
   foot="營業登記號碼 298-87-03022",
 ),
 "cn": dict(
-  lang="zh-Hans-CN", hreflang="zh-Hans-CN", font="Noto Sans SC", fontq="Noto+Sans+SC:wght@400;500;700",
+  lang="zh-Hans-CN", hreflang="zh-Hans-CN", font='"PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui',
   title="维美创 WE MAKE A | 韩国活动策划・会奖・PCO公司",
   desc="维美创 WE MAKE A 是韩国的活动策划公司，提供韩国入境 MICE、会奖旅游、大型典礼、演出与活动执行一站式服务。",
   name="维美创 WE MAKE A Co., Ltd.",
@@ -239,7 +240,7 @@ def page(code, d):
     alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/en/">'
     ld = {"@context":"https://schema.org","@type":"Organization","@id":"https://wma.co.kr/#organization",
           "name":d["name"],"alternateName":["WE MAKE A Co., Ltd.","WEMAKEA","위메이커","주식회사 위메이커","维美创","維美創"],
-          "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/"],"logo":LOGO,"email":"we@wma.co.kr",
+          "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/"],"logo":LOGO_SRC,"email":"we@wma.co.kr",
           "telephone":"+82-10-2962-2457","foundingDate":"2018-11","areaServed":"KR","slogan":"we can make a difference.",
           "address":{"@type":"PostalAddress","streetAddress":"668 Jungang-daero, #407, Busanjin-gu","addressLocality":"Busan","addressCountry":"KR"}}
     nav = "".join(f'<a href="#{a}">{e(t)}</a>' for a, t in zip(["services","work","about","contact"], d["nav"]))
@@ -247,7 +248,7 @@ def page(code, d):
     lang += '<a href="https://wma.co.kr/" lang="ko">한국어</a>'
     facts = "".join(f"<div><b>{e(a)}</b><span>{e(b)}</span></div>" for a, b in d["facts"])
     svc = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["svc"])
-    work = "".join(f'<figure class="card"><a href="https://wma.co.kr/{i}"><img loading="lazy" src="{CDN}{IMG[i]}" alt="{e(t)}"></a><figcaption><b>{e(t)}</b><span>{e(s)}</span></figcaption></figure>' for i, t, s in d["work"])
+    work = "".join(f'<figure class="card"><img loading="lazy" decoding="async" width="800" height="600" src="../img/{i}.webp" alt="{e(t)}"><figcaption><b>{e(t)}</b><span>{e(s)}</span></figcaption></figure>' for i, t, s in d["work"])
     steps = "".join(f"<div><h3>{n}. {e(a)}</h3><p>{e(b)}</p></div>" for n, (a, b) in enumerate(d["steps"], 1))
     creds = "".join(f"<li>{e(c)}</li>" for c in d["creds"])
     dl = "".join(f'<dt>{e(a)}</dt><dd{" class=\"wrapok\"" if i>1 else ""}>{e(b)}</dd>' for i, (a, b) in enumerate(d["dl"]))
@@ -264,21 +265,21 @@ def page(code, d):
 {alts}
 <meta property="og:title" content="{e(d['title'])}">
 <meta property="og:description" content="{e(d['desc'])}">
-<meta property="og:image" content="{CDN}{IMG[d['hero']]}">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family={d['fontq']}&display=swap" rel="stylesheet">
+<meta property="og:image" content="{SITE}/img/{d['hero']}-hero.webp">
+<link rel="preload" as="image" href="../img/{d['hero']}-hero.webp" fetchpriority="high">
+<link rel="preload" as="font" type="font/woff2" href="../fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {style}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a href="#top"><img class="logo" src="{LOGO}" alt="WE MAKE A"></a>
+<a href="#top"><img class="logo" src="{LOGO}" width="156" height="28" alt="WE MAKE A"></a>
 <nav class="nav">{nav}</nav>
 <div class="lang">{lang}</div>
 </div></header>
 <main id="top">
 <section class="hero">
-<img src="{CDN}{IMG[d['hero']]}" alt="{e(d['cap'])}">
+<img src="../img/{d['hero']}-hero.webp" width="1600" height="900" fetchpriority="high" alt="{e(d['cap'])}">
 <span class="cap">{e(d['cap'])}</span>
 <div class="in"><h1>{e(d['h1'])}</h1><p>{e(d['lead'])}</p><a class="btn" href="#contact">{e(d['cta'])}</a></div>
 </section>

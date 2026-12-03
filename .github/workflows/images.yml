@@ -16,6 +16,7 @@ jobs:
           mkdir -p img
           while read -r name size url; do
             [ -z "$name" ] && continue
+            if [ "$size" = "orig" ]; then curl -sfL "$url" -o "img/$name.png"; continue; fi
             [ -f "img/$name.webp" ] && continue
             curl -sfL "$url" -o /tmp/src
             convert /tmp/src -resize "${size}^" -gravity center -extent "$size" -strip -quality 92 /tmp/out.png

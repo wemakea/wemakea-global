@@ -1,4 +1,5 @@
 <style>
+@font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(../fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
 /* VOICE  occasion-grade company site, confident and calm, for overseas planners choosing a Korean partner
    IDEA   a printed event programme: big photographed moments, a clean running order, credentials on the back cover
    PICTURE full-bleed photo of a real WE MAKE A stage (UST commencement) with the headline in its quiet lower corner
@@ -9,10 +10,10 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 "__FONT__",Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 __FONT__,sans-serif;overflow-x:clip}
 img{max-width:100%;display:block}
 a{color:inherit}
-h1,h2,h3{font-family:"Space Grotesk","__FONT__",sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
+h1,h2,h3{font-family:"Space Grotesk",__FONT__,sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.05;margin:0;text-wrap:balance}
 h2{font-size:clamp(28px,3.6vw,44px)}
 h3{font-size:20px;line-height:1.2}
 .band{padding:clamp(40px,6vw,88px) max(5vw,16px)}
@@ -49,7 +50,6 @@ h3{font-size:20px;line-height:1.2}
 .list p{margin:0;color:var(--soft)}
 .work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
 .card{margin:0}
-.card a{display:block}
 .card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--panel)}
 .card figcaption{padding-top:12px}
 .card b{display:block;font-weight:600}
