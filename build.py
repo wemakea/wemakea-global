@@ -390,9 +390,7 @@ if __name__ == "__main__":
     body = "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod>{alt_links(i)}</url>" for u, i in urls)
     open(os.path.join(base, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + body + "</urlset>\n")
     # photo list for the images workflow
+    # case photos come from the Works drive portfolio folders (see work.json "photos"), compressed into img/w/ by hand
     lines = [l for l in open(os.path.join(base, "img-list.txt")).read().splitlines() if l and not l.startswith("w/")]
-    for i, v in WORK.items():
-        for n, ph in enumerate(v["photos"], 1):
-            lines.append(f"w/{i}-{n} 1200w {CDN}{ph}")
     open(os.path.join(base, "img-list.txt"), "w").write("\n".join(lines) + "\n")
     print("built", list(LANGS), len(urls), "urls")

@@ -1,63 +1,254 @@
 {
-"_note": "Case pages. photos: imweb thumbnail paths (compressed by the images workflow into img/w/ID-N.webp). Text per language; a language without an entry gets no case page and its card is not linked.",
-"C075": {"photos": ["20260903/7dd66a3208fd6.jpg","20260903/ddadaa2fe21b8.jpg","20260903/5c9ff04043615.jpg","20260903/9d2eeb9174d00.jpg"],
- "en": {"title": "Milliken Carpet-Tile Asia Dealers", "sub": "A networking event to strengthen partnerships with dealers across Asia",
-  "body": "A global networking event for Milliken's carpet-tile dealers in Asia, built around a Meet-Up and a Gala Dinner. Team activities and local experience programmes were linked so that business exchange and guest participation flowed naturally from one to the next. Space design, stage systems, interpretation, transport and filming across a multi-day schedule were managed as one, balancing the brand experience with guest convenience.",
-  "works": ["Meet-Up and Gala Dinner space design and staging", "Sound, lighting and on-site operation", "Multi-day programme: team activities, transport and interpretation"],
-  "client": "Milliken Korea", "year": "2026", "venue": "Ananti at Busan Cove"}},
-"C052": {"photos": ["20260409/77166b3b82202.jpg","20260326/f4427932c6138.jpg","20260326/95c338990bc8f.jpg","20260326/eb5a94036fadc.jpg"],
- "en": {"title": "BAT Korea Launch Event", "sub": "Global launch ceremony for the new CBN facility",
-  "body": "A global launch ceremony marking the official opening of BAT Korea's CBN facility and sharing its vision and business direction. The programme centred on an unveiling and tape-cutting, with a countdown performance and a staged running order. VIP protocol routes and positions were planned in detail, and English-language hosting, interpretation and multi-angle filming ran in parallel so that the message landed and was well recorded.",
-  "works": ["Event concept and launch ceremony planning", "Photo zone and brand graphic design", "On-site operation system"],
-  "client": "BAT Korea", "year": "2025", "venue": "BAT Korea Sacheon factory"}},
-"C029-1": {"photos": ["20250611/76a3e7a40c2b7.jpg","20250404/5e9a264858133.jpg","20250404/e855a64a39563.jpg","20250404/2bc3e4fb71cc7.jpg"],
- "en": {"title": "BAT Korea OLG Dinner", "sub": "Year-end gathering for team bonding",
-  "body": "We ran the whole year-end event, from planning and programme to transport and accommodation booking. Design matched to each venue kept one consistent concept, and a varied programme drew high participation and easy networking, strengthening ties across the organisation.",
-  "works": ["Event operation and guest management", "Staffing and supplies", "Design and printed materials"],
-  "client": "BAT Korea", "year": "2024", "venue": "The Party Haeundae Premium, Shilla Stay and a bowling venue in Busan"}},
-"C015": {"photos": ["20250407/85b5f5892b496.jpg","20250407/5a9267457f199.jpg","20250407/7ce85bcb86436.jpg","20250407/1242442bac786.jpg"],
- "en": {"title": "APMEA North Town Hall", "sub": "BAT brand conference",
-  "body": "The 2024 BAT North Town Hall, themed 'Stronger, Together', was planned as a moment for the organisation to commit to its next goals. BAT's signature blue carried through lighting and design to strengthen brand identity and immersion. We managed preparation, booking of the host and photographers, and on-site operation, with LED, sound, lighting and special effects run to a precise cue.",
-  "works": ["Event operation and management", "Technical systems and design materials", "Staffing and dinner"],
-  "client": "BAT", "year": "2024", "venue": "Signiel Busan"}},
-"C045": {"photos": ["20260908/0ae8ca166d993.jpg","20251119/079c0473017c3.jpg","20251118/b7fbe23c3a674.jpg","20251118/b4f736bf180d5.jpg"],
- "en": {"title": "KR Night, Korean Register", "sub": "A networking evening connecting industry partners",
-  "body": "KR Night is Korean Register's official networking event with partners from Korea and abroad. We handled operation and guest experience: space styling to the brand, timed guest flows and reception. For a reception starting at sunset we designed the lounge, drinks service and check-in, and a clear registration and guidance system kept a large guest list moving without confusion.",
-  "works": ["Overall event operation", "Guest flow and check-in system", "Space styling and partner management"],
-  "client": "Korean Register (KR)", "year": "2025", "venue": "Signiel Busan"}},
-"C019-1": {"photos": ["20250407/150666accad61.jpg","20250407/b0c58b720ded1.jpg","20250415/6ca22ddeb7a99.jpg","20250415/966c97e57c3ad.jpg"],
- "en": {"title": "FSC Korea Business Forum 2024", "sub": "An initiative for the sustainable growth of forests and business",
-  "body": "Held at Grand InterContinental Seoul Parnas, the forum brought industry experts together on sustainable business strategy and ESG. The key message on the potential of sustainable fashion was delivered clearly, and the space was designed for relaxed, natural networking.",
-  "works": ["Event operation and technical systems", "Supplies and staffing", "Dinner and refreshments"],
-  "client": "FSC Global Development GmbH", "year": "2024", "venue": "Grand InterContinental Seoul Parnas"}},
-"E007": {"photos": ["20250404/7b659077c2224.png","20250404/b7a6048662739.png","20250404/f7a1d2cbaa855.png","20250404/3aee27b09d3e8.png"],
- "en": {"title": "Jellycat Pop-up at Starfield", "sub": "Branding and product promotion",
-  "body": "We led the Jellycat pop-up store at Starfield Hanam from concept to operation. Space design and interior build reflected the brand's playful character, and a photo kiosk zone placed along the route drew visitors in. Social media promotion and on-site booth management completed the run.",
-  "works": ["Pop-up concept and space design", "Brand styling and interior build", "Online promotion and on-site management"],
-  "client": "Jellycat", "year": "2023", "venue": "Starfield Hanam"}},
-"C047": {"photos": ["20260325/b97f4b8344ec3.jpg","20260325/76a383826a528.jpg","20260325/6becf2009906e.jpg","20260325/46b4a5fac751e.jpg"],
- "en": {"title": "TEDx Seoul Crossover", "sub": "A global knowledge conference sharing ideas and inspiration",
-  "body": "A conference where speakers and performers from many fields shared new perspectives. Talks, performances and audience programmes were combined, running from the opening through sessions to networking without breaks in the flow. Simultaneous interpretation and video playout let every guest take part fully.",
-  "works": ["Cue sheet and programme management", "Video playout and stage operation", "Speaker booking and management"],
-  "client": "TEDxSeoul", "year": "2025", "venue": "Mondrian Seoul Itaewon"}},
-"C076": {"photos": ["20260904/4c0fed4c5f42b.jpg","20260904/ef953144e1dfb.jpg","20260904/6fc61049e3c64.jpg","20260904/deb73d5e12a8c.jpg"],
- "en": {"title": "UST 2026 Fall Commencement", "sub": "Years of connected research become one achievement",
-  "body": "The official commencement for UST graduates and their families. Diploma production and conferral, a large LED stage, Korean and English captions, a YouTube live stream, photo zones, pre-shoots, gown rental and catering were planned as one flow. With about 500 Korean and international guests, we assigned dedicated staff for registration, guidance, protocol, gowns, filming and streaming, and mapped routes for each guest group.",
-  "works": ["Venue and stage systems, diploma production and conferral", "Key visual, mobile invitation and on-site design", "Staffing for registration, protocol, filming and live stream"],
-  "client": "University of Science and Technology (UST)", "year": "2026", "venue": "UST headquarters"}},
-"C032": {"photos": ["20250415/2f2f4fda94659.jpg","20250415/31428238ee514.jpg","20250415/a1f8737eb9d8b.jpg","20250415/0fd663253ee4a.jpg"],
- "en": {"title": "Surplus Global Semiconductor Cluster", "sub": "Completion ceremony for a global semiconductor equipment hub",
-  "body": "Surplus Global celebrated the first-phase completion of a semiconductor equipment cluster sixteen years in the making, in Cheoin-gu, Yongin. The six-floor, roughly 68,000 m² facility houses a cleanroom, a used-equipment demo room, an exhibition hall and a training centre. Guests from ASML, KLA and the Korea Semiconductor Industry Association attended, and a plan to expand fivefold by 2030 was announced.",
-  "works": ["Event direction and VIP reception", "Ceremony space and vision presentation stage", "Event sketch and record video"],
-  "client": "Surplus Global", "year": "2022", "venue": "Semiconductor equipment cluster, Yongin"}},
-"C065": {"photos": ["20260327/4cdcd33e2c8a7.jpg","20260327/129b829e32856.jpg","20260327/f6b33e5c9a98d.jpg","20260327/19012962f8291.jpg"],
- "en": {"title": "32nd Korea Gas Safety Awards", "sub": "National awards honouring gas safety and safety culture",
-  "body": "A national ceremony honouring contributors to gas safety, attended by government and industry. Awards, a pledge performance and a celebration show shared the value of safety. VIP protocol routes were planned around the awards programme, and a large LED stage linked to an exhibition space strengthened the message.",
-  "works": ["Ceremony concept and direction", "Space masterplan and guest flow", "Stage design and LED system"],
-  "client": "Ministry of Trade, Industry and Energy / Korea Gas Safety Corporation", "year": "2025", "venue": "Korea Science and Technology Center, Seoul"}},
-"F014": {"photos": ["20260330/d216ee0efc74d.jpg","20260330/2f34ca0ec6f39.jpg","20260330/039442fef2990.jpg","20260330/dbe704a77225c.jpg"],
- "en": {"title": "Global Pyeongtaek Festival 2025", "sub": "A multicultural festival of performances and hands-on experiences",
-  "body": "A participatory festival where local residents and foreign communities came together. A central stage linked to a runway and country-by-country experience booths were laid out along a street route so visitors moved naturally between content. Performance operation and a safety management plan kept a large outdoor event running smoothly.",
-  "works": ["Festival operation and on-site management", "Experience booths and performance programme", "Design production"],
-  "client": "Pyeongtaek University RISE Center", "year": "2025", "venue": "Sinjang-dong streets, Pyeongtaek"}}
+ "_note": "Case pages. photos: imweb thumbnail paths (compressed by the images workflow into img/w/ID-N.webp). Text per language; a language without an entry gets no case page and its card is not linked.",
+ "C075": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C075 밀리켄 카펫타일 아시아 딜러사 행사/05.jpg",
+   "drive:01. 기업행사(CORPORATE)/C075 밀리켄 카펫타일 아시아 딜러사 행사/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C075 밀리켄 카펫타일 아시아 딜러사 행사/12.jpg",
+   "drive:01. 기업행사(CORPORATE)/C075 밀리켄 카펫타일 아시아 딜러사 행사/04.jpg"
+  ],
+  "en": {
+   "title": "Milliken Carpet-Tile Asia Dealers",
+   "sub": "A networking event to strengthen partnerships with dealers across Asia",
+   "body": "A global networking event for Milliken's carpet-tile dealers in Asia, built around a Meet-Up and a Gala Dinner. Team activities and local experience programmes were linked so that business exchange and guest participation flowed naturally from one to the next. Space design, stage systems, interpretation, transport and filming across a multi-day schedule were managed as one, balancing the brand experience with guest convenience.",
+   "works": [
+    "Meet-Up and Gala Dinner space design and staging",
+    "Sound, lighting and on-site operation",
+    "Multi-day programme: team activities, transport and interpretation"
+   ],
+   "client": "Milliken Korea",
+   "year": "2026",
+   "venue": "Ananti at Busan Cove"
+  }
+ },
+ "C052": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C052 BAT KOREA 4th CBN LAUNCH EVENT 제막식/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C052 BAT KOREA 4th CBN LAUNCH EVENT 제막식/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C052 BAT KOREA 4th CBN LAUNCH EVENT 제막식/04.jpg",
+   "drive:01. 기업행사(CORPORATE)/C052 BAT KOREA 4th CBN LAUNCH EVENT 제막식/08.jpg"
+  ],
+  "en": {
+   "title": "BAT Korea Launch Event",
+   "sub": "Global launch ceremony for the new CBN facility",
+   "body": "A global launch ceremony marking the official opening of BAT Korea's CBN facility and sharing its vision and business direction. The programme centred on an unveiling and tape-cutting, with a countdown performance and a staged running order. VIP protocol routes and positions were planned in detail, and English-language hosting, interpretation and multi-angle filming ran in parallel so that the message landed and was well recorded.",
+   "works": [
+    "Event concept and launch ceremony planning",
+    "Photo zone and brand graphic design",
+    "On-site operation system"
+   ],
+   "client": "BAT Korea",
+   "year": "2025",
+   "venue": "BAT Korea Sacheon factory"
+  }
+ },
+ "C029-1": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C029-1 BAT KOREA OLG DINNER/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C029-1 BAT KOREA OLG DINNER/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C029-1 BAT KOREA OLG DINNER/04.jpg",
+   "drive:01. 기업행사(CORPORATE)/C029-1 BAT KOREA OLG DINNER/01.jpg"
+  ],
+  "en": {
+   "title": "BAT Korea OLG Dinner",
+   "sub": "Year-end gathering for team bonding",
+   "body": "We ran the whole year-end event, from planning and programme to transport and accommodation booking. Design matched to each venue kept one consistent concept, and a varied programme drew high participation and easy networking, strengthening ties across the organisation.",
+   "works": [
+    "Event operation and guest management",
+    "Staffing and supplies",
+    "Design and printed materials"
+   ],
+   "client": "BAT Korea",
+   "year": "2024",
+   "venue": "The Party Haeundae Premium, Shilla Stay and a bowling venue in Busan"
+  }
+ },
+ "C015": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C015 2024 APMEA NORTH TOWN HALL/01.jpg",
+   "drive:01. 기업행사(CORPORATE)/C015 2024 APMEA NORTH TOWN HALL/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C015 2024 APMEA NORTH TOWN HALL/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C015 2024 APMEA NORTH TOWN HALL/04.jpg"
+  ],
+  "en": {
+   "title": "APMEA North Town Hall",
+   "sub": "BAT brand conference",
+   "body": "The 2024 BAT North Town Hall, themed 'Stronger, Together', was planned as a moment for the organisation to commit to its next goals. BAT's signature blue carried through lighting and design to strengthen brand identity and immersion. We managed preparation, booking of the host and photographers, and on-site operation, with LED, sound, lighting and special effects run to a precise cue.",
+   "works": [
+    "Event operation and management",
+    "Technical systems and design materials",
+    "Staffing and dinner"
+   ],
+   "client": "BAT",
+   "year": "2024",
+   "venue": "Signiel Busan"
+  }
+ },
+ "C045": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C045 한국선급 KR Night/08.jpg",
+   "drive:01. 기업행사(CORPORATE)/C045 한국선급 KR Night/07.jpg",
+   "drive:01. 기업행사(CORPORATE)/C045 한국선급 KR Night/06.jpg",
+   "drive:01. 기업행사(CORPORATE)/C045 한국선급 KR Night/11.jpg"
+  ],
+  "en": {
+   "title": "KR Night, Korean Register",
+   "sub": "A networking evening connecting industry partners",
+   "body": "KR Night is Korean Register's official networking event with partners from Korea and abroad. We handled operation and guest experience: space styling to the brand, timed guest flows and reception. For a reception starting at sunset we designed the lounge, drinks service and check-in, and a clear registration and guidance system kept a large guest list moving without confusion.",
+   "works": [
+    "Overall event operation",
+    "Guest flow and check-in system",
+    "Space styling and partner management"
+   ],
+   "client": "Korean Register (KR)",
+   "year": "2025",
+   "venue": "Signiel Busan"
+  }
+ },
+ "C019-1": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C019-1 2024 FSC 코리아 비즈니스 포럼/04.jpg",
+   "drive:01. 기업행사(CORPORATE)/C019-1 2024 FSC 코리아 비즈니스 포럼/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C019-1 2024 FSC 코리아 비즈니스 포럼/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C019-1 2024 FSC 코리아 비즈니스 포럼/01.jpg"
+  ],
+  "en": {
+   "title": "FSC Korea Business Forum 2024",
+   "sub": "An initiative for the sustainable growth of forests and business",
+   "body": "Held at Grand InterContinental Seoul Parnas, the forum brought industry experts together on sustainable business strategy and ESG. The key message on the potential of sustainable fashion was delivered clearly, and the space was designed for relaxed, natural networking.",
+   "works": [
+    "Event operation and technical systems",
+    "Supplies and staffing",
+    "Dinner and refreshments"
+   ],
+   "client": "FSC Global Development GmbH",
+   "year": "2024",
+   "venue": "Grand InterContinental Seoul Parnas"
+  }
+ },
+ "E007": {
+  "photos": [
+   "drive:03. 팝업,전시(EXHIBITION)/E007 젤리캣 팝업 스토어 X 스타필드/06.png",
+   "drive:03. 팝업,전시(EXHIBITION)/E007 젤리캣 팝업 스토어 X 스타필드/00-1.jpg",
+   "drive:03. 팝업,전시(EXHIBITION)/E007 젤리캣 팝업 스토어 X 스타필드/02.png",
+   "drive:03. 팝업,전시(EXHIBITION)/E007 젤리캣 팝업 스토어 X 스타필드/03.png"
+  ],
+  "en": {
+   "title": "Jellycat Pop-up at Starfield",
+   "sub": "Branding and product promotion",
+   "body": "We led the Jellycat pop-up store at Starfield Hanam from concept to operation. Space design and interior build reflected the brand's playful character, and a photo kiosk zone placed along the route drew visitors in. Social media promotion and on-site booth management completed the run.",
+   "works": [
+    "Pop-up concept and space design",
+    "Brand styling and interior build",
+    "Online promotion and on-site management"
+   ],
+   "client": "Jellycat",
+   "year": "2023",
+   "venue": "Starfield Hanam"
+  }
+ },
+ "C047": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C047 TED X SEOUL CROSSOVER/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C047 TED X SEOUL CROSSOVER/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C047 TED X SEOUL CROSSOVER/01.jpg"
+  ],
+  "en": {
+   "title": "TEDx Seoul Crossover",
+   "sub": "A global knowledge conference sharing ideas and inspiration",
+   "body": "A conference where speakers and performers from many fields shared new perspectives. Talks, performances and audience programmes were combined, running from the opening through sessions to networking without breaks in the flow. Simultaneous interpretation and video playout let every guest take part fully.",
+   "works": [
+    "Cue sheet and programme management",
+    "Video playout and stage operation",
+    "Speaker booking and management"
+   ],
+   "client": "TEDxSeoul",
+   "year": "2025",
+   "venue": "Mondrian Seoul Itaewon"
+  }
+ },
+ "C076": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C076 2026 UST 학위수여식/10.jpg",
+   "drive:01. 기업행사(CORPORATE)/C076 2026 UST 학위수여식/07.jpg",
+   "drive:01. 기업행사(CORPORATE)/C076 2026 UST 학위수여식/05.jpg",
+   "drive:01. 기업행사(CORPORATE)/C076 2026 UST 학위수여식/13.jpg"
+  ],
+  "en": {
+   "title": "UST 2026 Fall Commencement",
+   "sub": "Years of connected research become one achievement",
+   "body": "The official commencement for UST graduates and their families. Diploma production and conferral, a large LED stage, Korean and English captions, a YouTube live stream, photo zones, pre-shoots, gown rental and catering were planned as one flow. With about 500 Korean and international guests, we assigned dedicated staff for registration, guidance, protocol, gowns, filming and streaming, and mapped routes for each guest group.",
+   "works": [
+    "Venue and stage systems, diploma production and conferral",
+    "Key visual, mobile invitation and on-site design",
+    "Staffing for registration, protocol, filming and live stream"
+   ],
+   "client": "University of Science and Technology (UST)",
+   "year": "2026",
+   "venue": "UST headquarters"
+  }
+ },
+ "C032": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C032 서플러스글로벌 반도체 장비 클로스터 준공식/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C032 서플러스글로벌 반도체 장비 클로스터 준공식/00.jpg",
+   "drive:01. 기업행사(CORPORATE)/C032 서플러스글로벌 반도체 장비 클로스터 준공식/02.jpg",
+   "drive:01. 기업행사(CORPORATE)/C032 서플러스글로벌 반도체 장비 클로스터 준공식/05.jpg"
+  ],
+  "en": {
+   "title": "Surplus Global Semiconductor Cluster",
+   "sub": "Completion ceremony for a global semiconductor equipment hub",
+   "body": "Surplus Global celebrated the first-phase completion of a semiconductor equipment cluster sixteen years in the making, in Cheoin-gu, Yongin. The six-floor, roughly 68,000 m² facility houses a cleanroom, a used-equipment demo room, an exhibition hall and a training centre. Guests from ASML, KLA and the Korea Semiconductor Industry Association attended, and a plan to expand fivefold by 2030 was announced.",
+   "works": [
+    "Event direction and VIP reception",
+    "Ceremony space and vision presentation stage",
+    "Event sketch and record video"
+   ],
+   "client": "Surplus Global",
+   "year": "2022",
+   "venue": "Semiconductor equipment cluster, Yongin"
+  }
+ },
+ "C065": {
+  "photos": [
+   "drive:01. 기업행사(CORPORATE)/C065 제32회 대한민국 가스안전대상/19.jpg",
+   "drive:01. 기업행사(CORPORATE)/C065 제32회 대한민국 가스안전대상/14.jpg",
+   "drive:01. 기업행사(CORPORATE)/C065 제32회 대한민국 가스안전대상/03.jpg",
+   "drive:01. 기업행사(CORPORATE)/C065 제32회 대한민국 가스안전대상/04.jpg"
+  ],
+  "en": {
+   "title": "32nd Korea Gas Safety Awards",
+   "sub": "National awards honouring gas safety and safety culture",
+   "body": "A national ceremony honouring contributors to gas safety, attended by government and industry. Awards, a pledge performance and a celebration show shared the value of safety. VIP protocol routes were planned around the awards programme, and a large LED stage linked to an exhibition space strengthened the message.",
+   "works": [
+    "Ceremony concept and direction",
+    "Space masterplan and guest flow",
+    "Stage design and LED system"
+   ],
+   "client": "Ministry of Trade, Industry and Energy / Korea Gas Safety Corporation",
+   "year": "2025",
+   "venue": "Korea Science and Technology Center, Seoul"
+  }
+ },
+ "F014": {
+  "photos": [
+   "drive:02. 축제(FESTIVAL)/F014 2025 글로벌 평택 국제교류축제/06.jpg",
+   "drive:02. 축제(FESTIVAL)/F014 2025 글로벌 평택 국제교류축제/11.jpg",
+   "drive:02. 축제(FESTIVAL)/F014 2025 글로벌 평택 국제교류축제/09.jpg",
+   "drive:02. 축제(FESTIVAL)/F014 2025 글로벌 평택 국제교류축제/02.jpg"
+  ],
+  "en": {
+   "title": "Global Pyeongtaek Festival 2025",
+   "sub": "A multicultural festival of performances and hands-on experiences",
+   "body": "A participatory festival where local residents and foreign communities came together. A central stage linked to a runway and country-by-country experience booths were laid out along a street route so visitors moved naturally between content. Performance operation and a safety management plan kept a large outdoor event running smoothly.",
+   "works": [
+    "Festival operation and on-site management",
+    "Experience booths and performance programme",
+    "Design production"
+   ],
+   "client": "Pyeongtaek University RISE Center",
+   "year": "2025",
+   "venue": "Sinjang-dong streets, Pyeongtaek"
+  }
+ }
 }
