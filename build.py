@@ -313,7 +313,7 @@ def page(code, d):
 
 # 문의 버튼: 메일은 공통, 그 밖의 창구는 언어별. qr = (이미지, 안내 문구)
 CONTACT = {
- "en": dict(links=[("WhatsApp", "https://wa.me/821029622457"), ("LinkedIn", "https://www.linkedin.com/company/wemakea")]),
+ "en": dict(links=[("WhatsApp", "https://wa.me/821029622457"), ("LinkedIn", "https://www.linkedin.com/in/sanghun-lee-wemakea/")]),
  "jp": dict(links=[("LINE", "https://line.me/ti/p/j8ke5rWX8a")], qr=("qr-line.png", "LINEで友だち追加")),
  "tw": dict(links=[("LINE", "https://line.me/ti/p/j8ke5rWX8a")], qr=("qr-line.png", "掃描 QR Code 加入 LINE 好友")),
  "cn": dict(links=[], qr=("qr-wechat.png", "微信扫一扫，添加好友")),
