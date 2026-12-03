@@ -312,6 +312,9 @@ def page(code, d):
 
 CASE_L = {
  "en": dict(back="All work", client="Client", year="Year", venue="Venue", works="What we did", more="More work", cta_h="Planning something similar in Korea?", cta="Tell us the date, city and number of guests. We will get back to you by email."),
+ "jp": dict(back="実績一覧", client="クライアント", year="実施年", venue="会場", works="担当業務", more="その他の実績", cta_h="韓国で同じようなイベントをご検討ですか？", cta="日程、都市、人数をお知らせください。メールでご連絡いたします。"),
+ "tw": dict(back="全部案例", client="客戶", year="年份", venue="地點", works="執行項目", more="更多案例", cta_h="正在韓國籌劃類似的活動嗎？", cta="請告訴我們日期、城市與人數，我們將以電子郵件回覆。"),
+ "cn": dict(back="全部案例", client="客户", year="年份", venue="地点", works="执行内容", more="更多案例", cta_h="正在韩国筹划类似的活动吗？", cta="请告诉我们日期、城市与人数，我们将通过电子邮件回复。"),
 }
 
 def case(code, d, i):
