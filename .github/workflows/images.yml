@@ -1,0 +1,29 @@
+name: images
+on:
+  push:
+    paths: [img-list.txt]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq webp imagemagick >/dev/null
+      - name: Fetch and compress images
+        run: |
+          mkdir -p img
+          while read -r name size url; do
+            [ -z "$name" ] && continue
+            [ -f "img/$name.webp" ] && continue
+            curl -sfL "$url" -o /tmp/src
+            convert /tmp/src -resize "${size}^" -gravity center -extent "$size" -strip -quality 92 /tmp/out.png
+            cwebp -quiet -q 72 /tmp/out.png -o "img/$name.webp"
+            echo "$name $(du -k img/$name.webp | cut -f1)KB"
+          done < img-list.txt
+      - name: Commit
+        run: |
+          git config user.name "WE MAKE A"; git config user.email "we@wma.co.kr"
+          git add img
+          git diff --cached --quiet || (git commit -m "Compressed images" && git push)
