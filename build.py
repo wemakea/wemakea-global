@@ -7,7 +7,7 @@ PREVIEW = os.environ.get("PREVIEW", "1") == "1"
 CDN = "https://cdn.imweb.me/thumbnail/"  # source only; pages use ../img/
 LOGO_SRC = "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png"
 LOGO = "../img/logo.png"
-SITE = "https://wemakea.com"
+SITE = "https://global.wma.co.kr"
 
 IMG = {
  "C075":"20260903/054476f0cae7b.jpg","C029-1":"20250410/c22d5a409e5dc.jpg","C052":"20260409/940845e6765be.jpg",
