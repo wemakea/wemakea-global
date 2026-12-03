@@ -72,6 +72,8 @@ h3{font-size:20px;line-height:1.2}
 .work{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
 .card{margin:0}
 .card img{width:100%;aspect-ratio:4/3;object-fit:cover;background:var(--panel)}
+.card a{display:block;text-decoration:none;color:inherit}
+.card a:hover b{text-decoration:underline}
 .card figcaption{padding-top:12px}
 .card b{display:block;font-weight:600}
 .card span{color:var(--soft);font-size:15px}
@@ -93,6 +95,21 @@ h3{font-size:20px;line-height:1.2}
 .contact dd.wrapok{white-space:normal}
 footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+.case h1{font-size:clamp(32px,4.6vw,56px);margin-top:14px;max-width:20ch}
+.case .back{font-size:15px;color:var(--soft);text-decoration:none}
+.case .sub{font-size:clamp(17px,1.6vw,20px);color:var(--soft);margin:14px 0 24px;max-width:56ch}
+.meta{display:flex;flex-wrap:wrap;gap:12px 40px;margin:0 0 28px;padding:16px 0;border-top:1px solid var(--ink);border-bottom:1px solid var(--line)}
+.meta dt{font-size:13px;color:var(--soft)}
+.meta dd{margin:2px 0 0;font-weight:600}
+.gallery{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.gallery img{width:100%;aspect-ratio:3/2;object-fit:cover;background:var(--panel)}
+.gallery img:first-child{grid-column:1/-1;aspect-ratio:16/8}
+.casebody{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,5vw,64px);margin-top:36px}
+.casebody p{margin:0;font-size:17px;max-width:62ch}
+.casebody h2{font-size:22px;margin-bottom:12px}
+.casebody ul{margin:0;padding-left:18px}
+.casebody li{margin-bottom:8px}
+@media(max-width:700px){.casebody{grid-template-columns:minmax(0,1fr)}.gallery{grid-template-columns:minmax(0,1fr)}.gallery img:first-child{aspect-ratio:3/2}}
 @media(max-width:900px){.work{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.svc,.contact .wrap{grid-template-columns:minmax(0,1fr)}.list li{grid-template-columns:minmax(0,1fr)}.nav{display:none}}
 @media(max-width:520px){.work{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.hero{min-height:560px}}

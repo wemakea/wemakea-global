@@ -18,8 +18,12 @@ jobs:
             [ -z "$name" ] && continue
             if [ "$size" = "orig" ]; then curl -sfL "$url" -o "img/$name.png"; continue; fi
             [ -f "img/$name.webp" ] && continue
-            curl -sfL "$url" -o /tmp/src
-            convert /tmp/src -resize "${size}^" -gravity center -extent "$size" -strip -quality 92 /tmp/out.png
+            curl -sfL "$url" -o /tmp/src || { echo "skip $name"; continue; }
+            mkdir -p "$(dirname "img/$name")"
+            case "$size" in
+              *w) convert /tmp/src -resize "${size%w}x>" -strip -quality 92 /tmp/out.png ;;
+              *) convert /tmp/src -resize "${size}^" -gravity center -extent "$size" -strip -quality 92 /tmp/out.png ;;
+            esac
             cwebp -quiet -q 72 /tmp/out.png -o "img/$name.webp"
             echo "$name $(du -k img/$name.webp | cut -f1)KB"
           done < img-list.txt

@@ -8,6 +8,7 @@ CDN = "https://cdn.imweb.me/thumbnail/"  # source only; pages use ../img/
 LOGO_SRC = "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png"
 LOGO = "../img/logo.png"
 SITE = "https://global.wma.co.kr"
+LASTMOD = "2026-12-03"
 
 IMG = {
  "C075":"20260903/054476f0cae7b.jpg","C029-1":"20250410/c22d5a409e5dc.jpg","C052":"20260409/940845e6765be.jpg",
@@ -232,6 +233,7 @@ LANGS = {
 }
 LANG_LABEL = [("en","EN"),("jp","日本語"),("tw","繁體中文"),("cn","简体中文")]
 
+WORK = {k: v for k, v in json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "work.json"))).items() if not k.startswith("_")}
 STYLE = open(os.path.join(os.path.dirname(__file__), "style.css")).read()
 e = html.escape
 
@@ -248,7 +250,13 @@ def page(code, d):
     lang += '<a href="https://wma.co.kr/" lang="ko">한국어</a>'
     facts = "".join(f"<div><b>{e(a)}</b><span>{e(b)}</span></div>" for a, b in d["facts"])
     svc = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["svc"])
-    work = "".join(f'<figure class="card"><img loading="lazy" decoding="async" width="800" height="600" src="../img/{i}.webp" alt="{e(t)}"><figcaption><b>{e(t)}</b><span>{e(s)}</span></figcaption></figure>' for i, t, s in d["work"])
+    def card(i, t, s):
+        img = f'<img loading="lazy" decoding="async" width="800" height="600" src="../img/{i}.webp" alt="{e(t)}">'
+        cap = f'<figcaption><b>{e(t)}</b><span>{e(s)}</span></figcaption>'
+        if code in WORK.get(i, {}):
+            return f'<figure class="card"><a href="work/{i.lower()}/">{img}{cap}</a></figure>'
+        return f'<figure class="card">{img}{cap}</figure>'
+    work = "".join(card(i, t, s) for i, t, s in d["work"])
     steps = "".join(f"<div><h3>{n}. {e(a)}</h3><p>{e(b)}</p></div>" for n, (a, b) in enumerate(d["steps"], 1))
     creds = "".join(f"<li>{e(c)}</li>" for c in d["creds"])
     dl = "".join(f'<dt>{e(a)}</dt><dd{" class=\"wrapok\"" if i>1 else ""}>{e(b)}</dd>' for i, (a, b) in enumerate(d["dl"]))
@@ -302,11 +310,89 @@ def page(code, d):
 </html>
 """
 
+CASE_L = {
+ "en": dict(back="All work", client="Client", year="Year", venue="Venue", works="What we did", more="More work", cta_h="Planning something similar in Korea?", cta="Tell us the date, city and number of guests. We will get back to you by email."),
+}
+
+def case(code, d, i):
+    w = WORK[i][code]; L = CASE_L[code]
+    url = f"{SITE}/{code}/work/{i.lower()}/"
+    photos = "".join(f'<img loading="{"eager" if n == 1 else "lazy"}" decoding="async" src="../../../img/w/{i}-{n}.webp" alt="{e(w["title"])} {n}">' for n in range(1, len(WORK[i]["photos"]) + 1))
+    works = "".join(f"<li>{e(x)}</li>" for x in w["works"])
+    others = [x for x in d["work"] if x[0] != i and code in WORK.get(x[0], {})][:3]
+    more = "".join(f'<figure class="card"><a href="../{o[0].lower()}/"><img loading="lazy" decoding="async" width="800" height="600" src="../../../img/{o[0]}.webp" alt="{e(o[1])}"><figcaption><b>{e(o[1])}</b><span>{e(o[2])}</span></figcaption></a></figure>' for o in others)
+    alts = "".join(f'<link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{SITE}/{c}/work/{i.lower()}/">' for c in LANGS if c in WORK[i])
+    ld = {"@context":"https://schema.org","@type":"CreativeWork","name":w["title"],"description":w["sub"],"dateCreated":w["year"],
+          "locationCreated":{"@type":"Place","name":w["venue"]},"creator":{"@id":"https://wma.co.kr/#organization","@type":"Organization","name":"WE MAKE A Co., Ltd."},
+          "image":f"{SITE}/img/w/{i}-1.webp","url":url,"inLanguage":d["hreflang"]}
+    lang = "".join(f'<a href="../../../{c}/"{" aria-current=\"page\"" if c==code else ""}>{e(l)}</a>' for c, l in LANG_LABEL) + '<a href="https://wma.co.kr/" lang="ko">한국어</a>'
+    nav = "".join(f'<a href="../../#{a}">{e(t)}</a>' for a, t in zip(["services","work","about","contact"], d["nav"]))
+    style = STYLE.replace("__FONT__", d["font"]).replace("../fonts/", "../../../fonts/")
+    return f"""<!DOCTYPE html>
+<html lang="{d['lang']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{e(w['title'])} | WE MAKE A</title>
+<meta name="description" content="{e(w['sub'] + '. ' + w['body'][:120])}">
+<link rel="canonical" href="{url}">
+{alts}
+<meta property="og:title" content="{e(w['title'])} | WE MAKE A">
+<meta property="og:image" content="{SITE}/img/w/{i}-1.webp">
+<link rel="preload" as="image" href="../../../img/w/{i}-1.webp" fetchpriority="high">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+{style}
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a href="../../"><img class="logo" src="../../../img/logo.png" width="156" height="28" alt="WE MAKE A"></a>
+<nav class="nav">{nav}</nav>
+<div class="lang">{lang}</div>
+</div></header>
+<main class="case">
+<section class="band"><div class="wrap">
+<a class="back" href="../../#work">← {e(L['back'])}</a>
+<h1>{e(w['title'])}</h1>
+<p class="sub">{e(w['sub'])}</p>
+<dl class="meta"><div><dt>{e(L['client'])}</dt><dd>{e(w['client'])}</dd></div><div><dt>{e(L['year'])}</dt><dd>{e(w['year'])}</dd></div><div><dt>{e(L['venue'])}</dt><dd>{e(w['venue'])}</dd></div></dl>
+<div class="gallery">{photos}</div>
+<div class="casebody"><p>{e(w['body'])}</p><div><h2>{e(L['works'])}</h2><ul>{works}</ul></div></div>
+</div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>{e(L['more'])}</h2><div class="work">{more}</div></div></section>
+<section class="band contact"><div class="wrap"><div><h2>{e(L['cta_h'])}</h2><p>{e(L['cta'])}</p><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a></div>
+<dl><dt>{e(d['dl'][0][0])}</dt><dd>we@wma.co.kr</dd><dt>{e(d['dl'][1][0])}</dt><dd>+82 10 2962 2457</dd></dl></div></section>
+</main>
+<footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · {e(d['foot'])}</span><span>we can make a difference.</span></div></footer>
+</body>
+</html>
+"""
+
 if __name__ == "__main__":
     base = os.path.dirname(os.path.abspath(__file__))
+    urls = []
     for code, d in LANGS.items():
         for i, _, _ in d["work"]:
             assert i in IMG, i
         os.makedirs(os.path.join(base, code), exist_ok=True)
         open(os.path.join(base, code, "index.html"), "w").write(page(code, d))
-    print("built", list(LANGS))
+        urls.append((f"{SITE}/{code}/", None))
+        for i, _, _ in d["work"]:
+            if code in WORK.get(i, {}):
+                p = os.path.join(base, code, "work", i.lower())
+                os.makedirs(p, exist_ok=True)
+                open(os.path.join(p, "index.html"), "w").write(case(code, d, i))
+                urls.append((f"{SITE}/{code}/work/{i.lower()}/", i))
+    # sitemap
+    def alt_links(i):
+        cs = [c for c in LANGS if (i is None or c in WORK[i])]
+        path = (lambda c: f"{SITE}/{c}/") if i is None else (lambda c: f"{SITE}/{c}/work/{i.lower()}/")
+        return "".join(f'<xhtml:link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{path(c)}"/>' for c in cs)
+    body = "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod>{alt_links(i)}</url>" for u, i in urls)
+    open(os.path.join(base, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + body + "</urlset>\n")
+    # photo list for the images workflow
+    lines = [l for l in open(os.path.join(base, "img-list.txt")).read().splitlines() if l and not l.startswith("w/")]
+    for i, v in WORK.items():
+        for n, ph in enumerate(v["photos"], 1):
+            lines.append(f"w/{i}-{n} 1200w {CDN}{ph}")
+    open(os.path.join(base, "img-list.txt"), "w").write("\n".join(lines) + "\n")
+    print("built", list(LANGS), len(urls), "urls")
