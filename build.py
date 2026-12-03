@@ -242,7 +242,7 @@ def page(code, d):
     alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/en/">'
     ld = {"@context":"https://schema.org","@type":"Organization","@id":"https://wma.co.kr/#organization",
           "name":d["name"],"alternateName":["WE MAKE A Co., Ltd.","WEMAKEA","위메이커","주식회사 위메이커","维美创","維美創"],
-          "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/"],"logo":LOGO_SRC,"email":"we@wma.co.kr",
+          "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/","https://www.linkedin.com/company/wemakea"],"logo":LOGO_SRC,"email":"we@wma.co.kr",
           "telephone":"+82-10-2962-2457","foundingDate":"2018-11","areaServed":"KR","slogan":"we can make a difference.",
           "address":{"@type":"PostalAddress","streetAddress":"668 Jungang-daero, #407, Busanjin-gu","addressLocality":"Busan","addressCountry":"KR"}}
     nav = "".join(f'<a href="#{a}">{e(t)}</a>' for a, t in zip(["services","work","about","contact"], d["nav"]))
@@ -302,7 +302,7 @@ def page(code, d):
 <section class="band" style="padding-top:0"><div class="wrap"><h2>{e(d['steps_h'])}</h2><div class="steps">{steps}</div></div></section>
 <section class="band creds" id="about"><div class="wrap"><h2>{e(d['about_h'])}</h2><p class="about">{e(d['about'])}</p><ul>{creds}</ul></div></section>
 <section class="band contact" id="contact"><div class="wrap">
-<div><h2>{e(d['contact_h'])}</h2><p>{e(d['contact'])}</p><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a></div>
+<div><h2>{e(d['contact_h'])}</h2><p>{e(d['contact'])}</p>{contact_btns(code)}</div>
 <dl>{dl}</dl>
 </div></section>
 </main>
@@ -310,6 +310,17 @@ def page(code, d):
 </body>
 </html>
 """
+
+# 문의 버튼: 메일은 공통, 그 밖의 창구는 언어별 (LINE·위챗은 ID 받으면 추가)
+CONTACT = {
+ "en": [("WhatsApp", "https://wa.me/821029622457"), ("LinkedIn", "https://www.linkedin.com/company/wemakea")],
+ "jp": [],
+ "tw": [],
+ "cn": [],
+}
+def contact_btns(code):
+    extra = "".join(f'<a class="btn ghost" href="{u}" target="_blank" rel="noopener">{e(t)}</a>' for t, u in CONTACT.get(code, []))
+    return f'<div class="btns"><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a>{extra}</div>'
 
 CASE_L = {
  "en": dict(back="All work", client="Client", year="Year", venue="Venue", works="What we did", more="More work", cta_h="Planning something similar in Korea?", cta="Tell us the date, city and number of guests. We will get back to you by email."),
@@ -363,7 +374,7 @@ def case(code, d, i):
 <div class="casebody"><p>{e(w['body'])}</p><div><h2>{e(L['works'])}</h2><ul>{works}</ul></div></div>
 </div></section>
 <section class="band" style="padding-top:0"><div class="wrap"><h2>{e(L['more'])}</h2><div class="work">{more}</div></div></section>
-<section class="band contact"><div class="wrap"><div><h2>{e(L['cta_h'])}</h2><p>{e(L['cta'])}</p><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a></div>
+<section class="band contact"><div class="wrap"><div><h2>{e(L['cta_h'])}</h2><p>{e(L['cta'])}</p>{contact_btns(code)}</div>
 <dl><dt>{e(d['dl'][0][0])}</dt><dd>we@wma.co.kr</dd><dt>{e(d['dl'][1][0])}</dt><dd>+82 10 2962 2457</dd></dl></div></section>
 </main>
 <footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · {e(d['foot'])}</span><span>we can make a difference.</span></div></footer>

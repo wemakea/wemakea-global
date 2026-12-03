@@ -70,7 +70,8 @@ h3{font-size:20px;line-height:1.2}
 .contact dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}
 .contact dt{color:#9a9a9a}
 .contact dd{margin:0;white-space:nowrap}
-.contact .btn{margin-top:8px}
+.contact .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
 .contact dd.wrapok{white-space:normal}
 footer{padding:24px max(5vw,16px);font-size:14px;color:var(--soft);border-top:1px solid var(--line)}
 footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
