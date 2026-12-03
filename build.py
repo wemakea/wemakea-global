@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Builds wemakea.com/en, /jp, /tw, /cn from one template.
+Run: python3 build.py   (PREVIEW=1 adds noindex for the review stage)"""
+import html, json, os, re
+
+PREVIEW = os.environ.get("PREVIEW", "1") == "1"
+CDN = "https://cdn.imweb.me/thumbnail/"
+LOGO = "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png"
+SITE = "https://wemakea.com"
+
+IMG = {
+ "C075":"20260903/054476f0cae7b.jpg","C029-1":"20250410/c22d5a409e5dc.jpg","C052":"20260409/940845e6765be.jpg",
+ "F015":"20260330/384d7938637c3.jpg","C015":"20250410/bef18205fc1f7.jpg","C011":"20250429/706bab0d0365a.jpg",
+ "C019-1":"20250410/60363e5cbb2d6.jpg","C045":"20251119/8f9646ca41127.jpg","C047":"20260327/8098e7291405b.jpg",
+ "C076":"20260904/72a64ac6db59f.jpg","F014":"20260330/a27956e005d73.jpg","C032":"20250415/a1097d09dc93a.jpg",
+ "C065":"20260327/189e61f2c8984.jpg","C031":"20250410/4d238fcbfc52a.jpg","C071":"20260903/408c87fcbacd7.jpg",
+ "E007":"20250407/ee51b4593d7d9.jpg","E021":"20250527/a0b8cef11371c.jpg","E033":"20260330/c0d8898dd495f.jpg",
+ "C055":"20260327/3e0157f85a713.jpg","C070":"20260903/a7da70f17b59e.jpg","E008":"20250404/4ef59dff00c46.jpg",
+ "C018":"20250410/ee9d20a42fdb2.jpg","F019":"20260914/ecbbecf21d6c8.jpg","F020":"20260914/5348b614233d0.jpg",
+ "C048":"20260327/b694f674a9be7.jpg","E031":"20251120/da12c38a553b8.jpg","F007":"20250410/6aaebe0599dd2.jpg",
+ "F010-1":"20250410/822aac33081c0.jpg","F017":"20260330/011699e075b9f.jpg","C001":"20250410/e781975ffdd9e.jpg",
+ "E020":"20250526/cb0e1494aa791.jpg","C053":"20260409/a4d94fba1e169.jpg","C013":"20250410/8f5cf3e4c0dfd.jpg",
+ "E026":"20250924/bf5a23adcf572.jpg","C006":"20250410/72dcc1d65603b.jpg",
+}
+
+LANGS = {
+"en": dict(
+  lang="en", hreflang="en", font="Inter", fontq="Inter:wght@400;500;600",
+  title="WE MAKE A | Event Agency, PCO & DMC in Korea",
+  desc="WE MAKE A Co., Ltd. is a Korean PCO, PEO and DMC with offices in Seoul and Busan, planning and running corporate events, conferences, festivals, pop-up stores and event videos fully in-house.",
+  name="WE MAKE A Co., Ltd.",
+  nav=["Services","Work","About","Contact"], hero="C075", cap="Milliken Carpet-Tile Asia Dealers",
+  h1="Events in Korea, made end to end.",
+  lead="WE MAKE A is a Korean PCO, PEO and DMC with offices in Seoul and Busan. Our own team plans, designs, films and runs corporate events, conferences, festivals and pop-up stores across Korea, for global brands and public institutions alike.",
+  cta="Talk to us about your event",
+  facts=[("In-house","Planning, design, video and on-site operations by one team"),
+         ("Nationwide","Offices in Seoul and Busan, events across Korea"),
+         ("PCO licensed","Registered International Conference Planner and general travel agency"),
+         ("ISO 9001 · 14001 · 45001","Quality, environment and safety management certified")],
+  svc_h="What we do",
+  svc_lead="One contact from first idea to final report. Because design and video sit in the same office as the producers, what is planned is what appears on the day.",
+  svc=[("Corporate events for global brands","Launches, dealer and partner meetings, town halls, gala dinners and family days for international companies in Korea."),
+       ("Conferences and forums","International meetings, business forums, seminars and networking nights, with registration and protocol."),
+       ("Ceremonies","Openings, groundbreakings, anniversaries, award ceremonies and commencements."),
+       ("Pop-up stores and exhibitions","Brand pop-ups and expo booths, from 2D and 3D space design to build and staffing."),
+       ("Event video","Highlight films, live streaming and corporate videos shot by our own crew.")],
+  work_h="Selected work",
+  work=[("C075","Milliken Carpet-Tile Asia Dealers","Asia dealer meeting"),
+        ("C052","BAT Korea Launch Event","Product launch"),
+        ("C029-1","BAT Korea OLG Dinner","Corporate dinner"),
+        ("C015","APMEA North Town Hall","Corporate town hall"),
+        ("C045","KR Night, Korean Register","Networking night"),
+        ("C019-1","FSC Korea Business Forum 2024","Business forum"),
+        ("E007","Jellycat Pop-up at Starfield","Brand pop-up store"),
+        ("C047","TEDx Seoul Crossover","Talk event"),
+        ("C076","UST 2026 Fall Commencement","Commencement ceremony"),
+        ("C032","Surplus Global Semiconductor Cluster","Completion ceremony"),
+        ("C065","32nd Korea Gas Safety Awards","National award ceremony"),
+        ("F014","Global Pyeongtaek Festival 2025","International exchange festival")],
+  steps_h="How we work",
+  steps=[("Brief","Purpose, date, budget, venue and guests."),("Proposal","Concept, programme, key visual and quote."),
+         ("Production","Talent, printing, stage, equipment and safety plan."),("On site","Build, rehearsal, show running and filming."),
+         ("Wrap-up","Strike, report, photos and video delivered.")],
+  about_h="About WE MAKE A",
+  about="Founded in 2018 and incorporated in 2024. We run events across Korea for global brands, public agencies and universities. Our slogan says it plainly: we can make a difference.",
+  creds=["International Conference Planning Business (PCO) and General Travel Agency registered",
+         "ISO 9001, ISO 14001, ISO 45001 certified",
+         "Venture company (innovation growth), industrial design firm, corporate R&D lab",
+         "2026 Korea Public PR Awards, Excellence Prize",
+         "2025 Busan Service Champion Company",
+         "Member of KAPCO, Korea MICE Association and Busan MICE Alliance"],
+  contact_h="Planning an event in Korea?",
+  contact="Send us the date, city, number of guests and what you have in mind. We will get back to you by email.",
+  dl=[("Email","we@wma.co.kr"),("Phone","+82 10 2962 2457"),
+      ("Busan HQ","668 Jungang-daero, #407, Busanjin-gu, Busan"),("Seoul","12 Teheran-ro 70-gil, #402, Gangnam-gu, Seoul")],
+  foot="Business reg. 298-87-03022",
+),
+"jp": dict(
+  lang="ja", hreflang="ja", font="Noto Sans JP", fontq="Noto+Sans+JP:wght@400;500;700",
+  title="WE MAKE A（ウィメイカー）| 韓国のイベント会社・PCO",
+  desc="WE MAKE A（ウィメイカー）は韓国のイベント会社です。企業イベント、式典、国際会議、ポップアップストアの企画から映像制作、当日運営まで自社チームで行います。",
+  name="WE MAKE A Co., Ltd.（ウィメイカー）",
+  nav=["サービス","実績","会社概要","お問い合わせ"], hero="C065", cap="第32回 韓国ガス安全大賞 授賞式",
+  h1="韓国でのイベントを、企画から当日まで。",
+  lead="WE MAKE A（ウィメイカー）はソウルと釜山に拠点を置くPCO・DMCです。韓国全土で企業イベント、式典、会議、ポップアップストアを自社チームで企画・制作・運営しています。",
+  cta="イベントのご相談はこちら",
+  facts=[("自社一貫体制","企画・デザイン・映像・現場運営を一つのチームで"),
+         ("全国対応","ソウル・釜山に拠点、韓国全土で実施"),
+         ("国際会議企画業","国際会議企画業・総合旅行業に登録"),
+         ("ISO 9001 · 14001 · 45001","品質・環境・労働安全衛生の認証取得")],
+  svc_h="サービス",
+  svc_lead="最初のご相談から結果報告まで、窓口は一つです。デザインと映像のチームが同じオフィスにいるため、計画したものがそのまま当日の会場に再現されます。",
+  svc=[("企業イベント","新製品発表会、代理店・協力会社ミーティング、周年記念式典、懇親会。"),
+       ("式典・授賞式","竣工式、開所式、授賞式、学位授与式など、進行の正確さが求められる式典。"),
+       ("会議・フォーラム","国際会議、ビジネスフォーラム、セミナー、交流会。受付・儀典まで対応。"),
+       ("ポップアップ・展示","ブランドのポップアップストア、展示ブースの空間デザインから施工・運営まで。"),
+       ("イベント映像","ハイライト映像、ライブ配信、企業PR映像を自社クルーで制作。")],
+  work_h="主な実績",
+  work=[("E021","リンナイコリア × 永宗島サンセットマラソン","スポーツイベント"),
+        ("E033","リンナイコリア 青年の日ブース","展示ブース"),
+        ("C075","Milliken Carpet-Tile Asia Dealers","アジア代理店ミーティング"),
+        ("C055","大同 協力会社 Partnership Day","協力会社ミーティング"),
+        ("C045","韓国船級協会 KR Night","交流会"),
+        ("C065","第32回 韓国ガス安全大賞","授賞式"),
+        ("C076","UST 2026 秋季学位授与式","学位授与式"),
+        ("C032","サープラスグローバル 半導体クラスター","竣工式"),
+        ("C013","KORAIL流通 創立20周年","周年記念式典"),
+        ("E008","釜山市 都市ブランド ポップアップストア","ポップアップストア"),
+        ("C018","BUSAN BEER NIGHT","交流イベント"),
+        ("F019","オーシャンハーモニー音楽会","コンサート")],
+  steps_h="進め方",
+  steps=[("ヒアリング","目的、日程、予算、会場、参加者。"),("ご提案","コンセプト、プログラム、キービジュアル、お見積り。"),
+         ("準備・制作","出演者、印刷物、ステージ、機材、安全計画。"),("当日運営","設営、リハーサル、進行、撮影。"),
+         ("報告","撤収、結果報告、写真・映像の納品。")],
+  about_h="会社概要",
+  about="2018年に創業し、2024年に法人化しました。公共機関、大学、グローバル企業のイベントを韓国全土で手がけています。スローガンは we can make a difference.",
+  creds=["国際会議企画業（PCO）・総合旅行業 登録",
+         "ISO 9001・ISO 14001・ISO 45001 認証",
+         "ベンチャー企業（革新成長型）・産業デザイン専門会社・企業附設研究所",
+         "2026 大韓民国公共PR大賞 優秀賞",
+         "2025 釜山サービス強小企業",
+         "韓国PCO協会（KAPCO）・韓国MICE協会・釜山MICEアライアンス 会員"],
+  contact_h="韓国でのイベントをご検討中ですか？",
+  contact="日程、都市、人数、ご希望の内容をお送りください。メールでご連絡いたします。",
+  dl=[("メール","we@wma.co.kr"),("電話","+82 10 2962 2457"),
+      ("釜山本社","釜山広域市 釜山鎮区 中央大路668, 407号"),("ソウル支社","ソウル特別市 江南区 テヘラン路70ギル12, 402号")],
+  foot="事業者登録番号 298-87-03022",
+),
+"tw": dict(
+  lang="zh-Hant-TW", hreflang="zh-Hant-TW", font="Noto Sans TC", fontq="Noto+Sans+TC:wght@400;500;700",
+  title="維美創 WE MAKE A | 韓國活動企劃・獎勵旅遊・PCO",
+  desc="維美創 WE MAKE A 是韓國的活動企劃公司，提供企業活動、獎勵旅遊團體活動、節慶、快閃店與影像製作，從企劃到現場執行一站式服務。",
+  name="維美創 WE MAKE A Co., Ltd.",
+  nav=["服務","案例","關於我們","聯絡我們"], hero="F014", cap="2025 全球平澤國際交流節",
+  h1="在韓國辦活動，交給我們從頭到尾。",
+  lead="維美創 WE MAKE A 是以首爾、釜山為據點的 PCO・DMC，活動遍及全韓國。企業活動、獎勵旅遊團體活動、節慶、公演與快閃店，由自家團隊一手包辦企劃、設計、影像與現場執行。",
+  cta="洽詢活動",
+  facts=[("一站式服務","企劃、設計、影像、現場執行同一團隊"),
+         ("全韓國執行","首爾・釜山據點，全國皆可執行"),
+         ("國際會議企劃業","登記國際會議企劃業與綜合旅行業"),
+         ("ISO 9001 · 14001 · 45001","品質、環境、職業安全衛生認證")],
+  svc_h="服務項目",
+  svc_lead="從第一次洽詢到結案報告，只需一個窗口。設計與影像團隊就在同一間辦公室，企劃內容能原原本本呈現在活動現場。",
+  svc=[("獎勵旅遊・團體活動","來韓國的企業團體歡迎晚宴、團隊建立、主題派對與在地體驗。"),
+       ("節慶・公演","城市節慶、音樂會、運動賽事活動，含藝人邀請與舞台製作。"),
+       ("企業活動・典禮","發表會、週年慶典、頒獎典禮、開幕與竣工典禮。"),
+       ("快閃店・展覽","品牌快閃店與展覽攤位，從空間設計到施工與營運。"),
+       ("活動影像","精華影片、直播與企業宣傳影片，由自家團隊拍攝。")],
+  work_h="精選案例",
+  work=[("C018","BUSAN BEER NIGHT","交流派對"),
+        ("F019","Ocean Harmony 音樂會","音樂會"),
+        ("E008","釜山市城市品牌快閃店","快閃店"),
+        ("E007","Jellycat 快閃店 × Starfield","品牌快閃店"),
+        ("E031","媒體藝術展「田浦時代」","展覽"),
+        ("F007","樂天巨人「棒球王 Marines」","棒球主題活動"),
+        ("F010-1","樂天巨人 Born to Be 大賽","棒球主題活動"),
+        ("F014","2025 全球平澤國際交流節","國際交流節慶"),
+        ("F017","大成能源 團結大會","團隊建立"),
+        ("F015","BAT Korea 智異山登頂","團隊建立"),
+        ("E026","GOLDEN SEASON : GYEONGNAM","地方觀光推廣"),
+        ("C001","韓國觀光公社 觀光Dure","觀光活動")],
+  steps_h="合作流程",
+  steps=[("需求確認","目的、日期、預算、場地與人數。"),("提案","概念、流程、主視覺與報價。"),
+         ("籌備製作","演出、印刷、舞台、設備與安全計畫。"),("現場執行","佈置、彩排、活動進行與拍攝。"),
+         ("結案","撤場、結案報告、照片與影片交付。")],
+  about_h="關於維美創",
+  about="2018 年創立，2024 年改制為法人。我們在全韓國為公部門、大學與國際品牌執行活動。我們的標語是 we can make a difference.",
+  creds=["國際會議企劃業（PCO）・綜合旅行業 登記",
+         "ISO 9001・ISO 14001・ISO 45001 認證",
+         "創新成長型創投企業・產業設計專業公司・企業附設研究所",
+         "2026 韓國公共公關大獎 優秀獎",
+         "2025 釜山服務強小企業",
+         "韓國 PCO 協會（KAPCO）・韓國 MICE 協會・釜山 MICE 聯盟 會員"],
+  contact_h="計畫來韓國辦活動嗎？",
+  contact="請告訴我們日期、城市、人數與需求，我們會以電子郵件回覆。",
+  dl=[("電子郵件","we@wma.co.kr"),("電話","+82 10 2962 2457"),
+      ("釜山總部","釜山廣域市 釜山鎮區 中央大路 668, 407號"),("首爾分公司","首爾特別市 江南區 德黑蘭路 70街 12, 402號")],
+  foot="營業登記號碼 298-87-03022",
+),
+"cn": dict(
+  lang="zh-Hans-CN", hreflang="zh-Hans-CN", font="Noto Sans SC", fontq="Noto+Sans+SC:wght@400;500;700",
+  title="维美创 WE MAKE A | 韩国活动策划・会奖・PCO公司",
+  desc="维美创 WE MAKE A 是韩国的活动策划公司，提供韩国入境 MICE、会奖旅游、大型典礼、演出与活动执行一站式服务。",
+  name="维美创 WE MAKE A Co., Ltd.",
+  nav=["服务","案例","关于我们","联系我们"], hero="C031", cap="海洋警察节纪念仪式",
+  h1="韩国入境 MICE・会奖・活动一站式服务",
+  lead="维美创 WE MAKE A 是以首尔、釜山为据点的 PCO・DMC，活动覆盖韩国全境。从入境团组的会议、颁奖、晚宴到大型典礼与演出，策划、设计、影像与现场执行全部由自有团队完成。",
+  cta="咨询活动",
+  facts=[("一站式服务","策划、设计、影像、现场执行同一团队"),
+         ("全国执行","首尔・釜山据点，覆盖韩国全境"),
+         ("国际会议策划业","注册国际会议策划业与综合旅行业"),
+         ("ISO 9001 · 14001 · 45001","质量、环境、职业健康安全认证")],
+  svc_h="服务内容",
+  svc_lead="从首次咨询到总结报告，只需一个对接窗口。设计与影像团队与项目团队在同一办公室，方案能原样落地到活动现场。",
+  svc=[("会奖旅游・入境团组","会议、颁奖典礼、欢迎晚宴、团队建设，并可协调地接服务。"),
+       ("大型典礼","政府与公共机构纪念仪式、颁奖典礼、开幕式、竣工典礼。"),
+       ("演出・节庆","音乐会、城市节庆、主题派对，包括艺人邀请与舞台制作。"),
+       ("快闪店・展览","品牌快闪店与展位，从空间设计到搭建与运营。"),
+       ("活动影像","精彩集锦、直播与企业宣传片，由自有团队拍摄。")],
+  work_h="项目案例",
+  work=[("C031","海洋警察节纪念仪式","国家纪念仪式"),
+        ("C065","第32届韩国燃气安全大奖","颁奖典礼"),
+        ("C076","UST 2026 秋季学位授予仪式","学位授予仪式"),
+        ("C013","韩国铁道流通 成立20周年","周年庆典"),
+        ("F019","Ocean Harmony 音乐会","音乐会"),
+        ("C018","BUSAN BEER NIGHT","交流派对"),
+        ("F014","2025 全球平泽国际交流节","国际交流节庆"),
+        ("C052","BAT Korea 发布会","品牌发布会"),
+        ("C075","Milliken Carpet-Tile Asia Dealers","亚洲经销商大会"),
+        ("C045","韩国船级社 KR Night","交流晚宴"),
+        ("E008","釜山市城市品牌快闪店","快闪店"),
+        ("C032","Surplus Global 半导体产业园","竣工典礼")],
+  steps_h="合作流程",
+  steps=[("需求沟通","目的、日期、预算、场地与人数。"),("方案提案","概念、流程、主视觉与报价。"),
+         ("筹备制作","演出、印刷、舞台、设备与安全方案。"),("现场执行","搭建、彩排、活动执行与拍摄。"),
+         ("总结","撤场、总结报告、照片与视频交付。")],
+  about_h="关于维美创",
+  about="2018 年创立，2024 年转为法人。我们在韩国全境为政府机构、大学与国际品牌执行活动。我们的口号是 we can make a difference.",
+  creds=["国际会议策划业（PCO）・综合旅行业 注册",
+         "ISO 9001・ISO 14001・ISO 45001 认证",
+         "创新成长型风险企业・工业设计专业公司・企业附属研究所",
+         "2026 韩国公共公关大奖 优秀奖",
+         "2025 釜山服务强小企业",
+         "韩国 PCO 协会（KAPCO）・韩国 MICE 协会・釜山 MICE 联盟 会员"],
+  contact_h="计划来韩国举办活动？",
+  contact="请告诉我们日期、城市、人数与需求，我们会通过电子邮件回复。",
+  dl=[("电子邮箱","we@wma.co.kr"),("电话","+82 10 2962 2457"),
+      ("釜山总部","釜山广域市 釜山镇区 中央大路 668, 407号"),("首尔分公司","首尔特别市 江南区 德黑兰路 70街 12, 402号")],
+  foot="营业执照号 298-87-03022",
+),
+}
+LANG_LABEL = [("en","EN"),("jp","日本語"),("tw","繁體中文"),("cn","简体中文")]
+
+STYLE = open(os.path.join(os.path.dirname(__file__), "style.css")).read()
+e = html.escape
+
+def page(code, d):
+    alts = "\n".join(f'<link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{SITE}/{c}/">' for c, _ in LANG_LABEL)
+    alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/en/">'
+    ld = {"@context":"https://schema.org","@type":"Organization","@id":"https://wma.co.kr/#organization",
+          "name":d["name"],"alternateName":["WE MAKE A Co., Ltd.","WEMAKEA","위메이커","주식회사 위메이커","维美创","維美創"],
+          "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/"],"logo":LOGO,"email":"we@wma.co.kr",
+          "telephone":"+82-10-2962-2457","foundingDate":"2018-11","areaServed":"KR","slogan":"we can make a difference.",
+          "address":{"@type":"PostalAddress","streetAddress":"668 Jungang-daero, #407, Busanjin-gu","addressLocality":"Busan","addressCountry":"KR"}}
+    nav = "".join(f'<a href="#{a}">{e(t)}</a>' for a, t in zip(["services","work","about","contact"], d["nav"]))
+    lang = "".join(f'<a href="/{c}/"{" aria-current=\"page\"" if c==code else ""}>{e(l)}</a>' for c, l in LANG_LABEL)
+    lang += '<a href="https://wma.co.kr/" lang="ko">한국어</a>'
+    facts = "".join(f"<div><b>{e(a)}</b><span>{e(b)}</span></div>" for a, b in d["facts"])
+    svc = "".join(f"<li><h3>{e(a)}</h3><p>{e(b)}</p></li>" for a, b in d["svc"])
+    work = "".join(f'<figure class="card"><a href="https://wma.co.kr/{i}"><img loading="lazy" src="{CDN}{IMG[i]}" alt="{e(t)}"></a><figcaption><b>{e(t)}</b><span>{e(s)}</span></figcaption></figure>' for i, t, s in d["work"])
+    steps = "".join(f"<div><h3>{n}. {e(a)}</h3><p>{e(b)}</p></div>" for n, (a, b) in enumerate(d["steps"], 1))
+    creds = "".join(f"<li>{e(c)}</li>" for c in d["creds"])
+    dl = "".join(f'<dt>{e(a)}</dt><dd{" class=\"wrapok\"" if i>1 else ""}>{e(b)}</dd>' for i, (a, b) in enumerate(d["dl"]))
+    style = STYLE.replace("__FONT__", d["font"])
+    robots = '<meta name="robots" content="noindex">\n' if PREVIEW else ""
+    return f"""<!DOCTYPE html>
+<html lang="{d['lang']}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{robots}<title>{e(d['title'])}</title>
+<meta name="description" content="{e(d['desc'])}">
+<link rel="canonical" href="{SITE}/{code}/">
+{alts}
+<meta property="og:title" content="{e(d['title'])}">
+<meta property="og:description" content="{e(d['desc'])}">
+<meta property="og:image" content="{CDN}{IMG[d['hero']]}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family={d['fontq']}&display=swap" rel="stylesheet">
+<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
+{style}
+</head>
+<body>
+<header class="top"><div class="wrap">
+<a href="#top"><img class="logo" src="{LOGO}" alt="WE MAKE A"></a>
+<nav class="nav">{nav}</nav>
+<div class="lang">{lang}</div>
+</div></header>
+<main id="top">
+<section class="hero">
+<img src="{CDN}{IMG[d['hero']]}" alt="{e(d['cap'])}">
+<span class="cap">{e(d['cap'])}</span>
+<div class="in"><h1>{e(d['h1'])}</h1><p>{e(d['lead'])}</p><a class="btn" href="#contact">{e(d['cta'])}</a></div>
+</section>
+<section class="facts band"><div class="wrap">{facts}</div></section>
+<section class="band" id="services"><div class="wrap svc">
+<div><h2>{e(d['svc_h'])}</h2><p class="lead">{e(d['svc_lead'])}</p></div>
+<ul class="list">{svc}</ul>
+</div></section>
+<section class="band" id="work" style="padding-top:0"><div class="wrap"><h2>{e(d['work_h'])}</h2><div class="work">{work}</div></div></section>
+<section class="band" style="padding-top:0"><div class="wrap"><h2>{e(d['steps_h'])}</h2><div class="steps">{steps}</div></div></section>
+<section class="band creds" id="about"><div class="wrap"><h2>{e(d['about_h'])}</h2><p class="about">{e(d['about'])}</p><ul>{creds}</ul></div></section>
+<section class="band contact" id="contact"><div class="wrap">
+<div><h2>{e(d['contact_h'])}</h2><p>{e(d['contact'])}</p><a class="btn" href="mailto:we@wma.co.kr">we@wma.co.kr</a></div>
+<dl>{dl}</dl>
+</div></section>
+</main>
+<footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · {e(d['foot'])}</span><span>we can make a difference.</span></div></footer>
+</body>
+</html>
+"""
+
+if __name__ == "__main__":
+    base = os.path.dirname(os.path.abspath(__file__))
+    for code, d in LANGS.items():
+        for i, _, _ in d["work"]:
+            assert i in IMG, i
+        os.makedirs(os.path.join(base, code), exist_ok=True)
+        open(os.path.join(base, code, "index.html"), "w").write(page(code, d))
+    print("built", list(LANGS))
