@@ -239,7 +239,7 @@ e = html.escape
 
 def page(code, d):
     alts = "\n".join(f'<link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{SITE}/{c}/">' for c, _ in LANG_LABEL)
-    alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/">'
+    alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/en/">'
     ld = {"@context":"https://schema.org","@type":"Organization","@id":"https://wma.co.kr/#organization",
           "name":d["name"],"alternateName":["WE MAKE A Co., Ltd.","WEMAKEA","위메이커","주식회사 위메이커","维美创","維美創"],
           "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/","https://www.linkedin.com/company/wemakea"],"logo":LOGO_SRC,"email":"we@wma.co.kr",
@@ -408,9 +408,7 @@ if __name__ == "__main__":
         cs = [c for c in LANGS if (i is None or c in WORK[i])]
         path = (lambda c: f"{SITE}/{c}/") if i is None else (lambda c: f"{SITE}/{c}/work/{i.lower()}/")
         return "".join(f'<xhtml:link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{path(c)}"/>' for c in cs)
-    root_alts = alt_links(None) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>'
-    body = f"<url><loc>{SITE}/</loc><lastmod>{LASTMOD}</lastmod>{root_alts}</url>"
-    body += "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod>{alt_links(i)}</url>" for u, i in urls)
+    body = "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod>{alt_links(i)}</url>" for u, i in urls)
     open(os.path.join(base, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + body + "</urlset>\n")
     # photo list for the images workflow
     # case photos come from the Works drive portfolio folders (see work.json "photos"), compressed into img/w/ by hand
