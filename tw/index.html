@@ -26,10 +26,10 @@
 /* VOICE  occasion-grade company site, confident and calm, for overseas planners choosing a Korean partner
    IDEA   a printed event programme: big photographed moments, a clean running order, credentials on the back cover
    PICTURE full-bleed photo of a real WE MAKE A stage (UST commencement) with the headline in its quiet lower corner
-   COLOUR black and white, one mint field (#b8f5d0) for facts and the call to action
+   COLOUR black, white and greys only (#000 #212121 #525252 #F6F6F6 #FFFFFF), same as wma.co.kr
    TYPE   Space Grotesk 700 display + Inter text
    LAYOUT laptop: photo hero, fact strip, services list beside text, work grid 3-up, steps row, contact band; phone: single column */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c0c0c);--ink:light-dark(#111111,#f2f2f2);--soft:light-dark(#5c5c5c,#a8a8a8);--line:light-dark(#e3e3e3,#262626);--mint:#b8f5d0;--mintink:#0b2e1c;--panel:light-dark(#f5f5f5,#161616)}
+:root{color-scheme:light dark;--bg:light-dark(#FFFFFF,#000000);--ink:light-dark(#000000,#FFFFFF);--soft:light-dark(#525252,#F6F6F6);--line:light-dark(#F6F6F6,#212121);--panel:light-dark(#F6F6F6,#212121)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:72px;scroll-behavior:smooth}
@@ -54,21 +54,22 @@ h3{font-size:20px;line-height:1.2}
 .lang{display:flex;flex-wrap:wrap;gap:4px;font-size:14px}
 .lang a{white-space:nowrap;text-decoration:none;padding:6px 9px;border-radius:999px;border:1px solid var(--line)}
 .lang a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-.hero{position:relative;min-height:min(78svh,760px);display:grid;align-items:end;color:#fff;background:#111}
+.hero{position:relative;min-height:min(78svh,760px);display:grid;align-items:end;color:#FFFFFF;background:#212121}
 .hero img,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .hvw{position:absolute;inset:0;overflow:hidden}
 .hvw iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:56.25vw;min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0;pointer-events:none}
-.hero .vbtn{position:absolute;z-index:2;right:max(5vw,16px);top:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#fff;font-size:12px;cursor:pointer}
+.hero .vbtn{position:absolute;z-index:2;right:max(5vw,16px);top:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#FFFFFF;font-size:12px;cursor:pointer}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,transparent 50%,rgba(0,0,0,.5))}
 .hero .in{position:relative;z-index:1;padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1240px;margin:0 auto;width:100%}
 .hero h1{font-size:clamp(34px,5.6vw,70px);max-width:16em}
 :lang(en) .hero h1{max-width:14ch}
 :lang(ja) .hero h1,:lang(zh) .hero h1{line-height:1.2;letter-spacing:0;word-break:keep-all}
-.hero p{font-size:clamp(17px,1.6vw,20px);max-width:52ch;margin:18px 0 26px;color:#ececec}
-.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:var(--mint);color:var(--mintink);font-weight:600;text-decoration:none;border:0}
-.btn:focus-visible,.nav a:focus-visible,.lang a:focus-visible{outline:3px solid var(--mint);outline-offset:3px}
-.cap{position:absolute;right:max(5vw,16px);top:18px;z-index:1;font-size:13px;color:#ddd}
-.facts{background:var(--mint);color:var(--mintink)}
+.hero p{font-size:clamp(17px,1.6vw,20px);max-width:52ch;margin:18px 0 26px;color:#F6F6F6}
+.btn{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;border-radius:999px;background:#FFFFFF;color:#000000;font-weight:600;text-decoration:none;border:0}
+.btn:focus-visible,.nav a:focus-visible,.lang a:focus-visible{outline:3px solid #525252;outline-offset:3px}
+.cap{position:absolute;right:max(5vw,16px);top:18px;z-index:1;font-size:13px;color:#F6F6F6}
+.facts{background:var(--panel);color:var(--ink)}
+.facts span{color:var(--soft)}
 .facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:24px}
 .facts b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
 .facts span{font-size:15px}
@@ -93,11 +94,11 @@ h3{font-size:20px;line-height:1.2}
 .about{max-width:62ch;color:var(--soft);font-size:17px;margin-top:16px}
 .creds ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:12px 32px;padding:0;margin:28px 0 0;list-style:none}
 .creds li{padding:12px 0;border-bottom:1px solid var(--line)}
-.contact{background:#111;color:#fff}
+.contact{background:#212121;color:#FFFFFF}
 .contact .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:40px;align-items:end}
-.contact p{color:#cfcfcf}
+.contact p{color:#F6F6F6}
 .contact dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:8px 20px;margin:0}
-.contact dt{color:#9a9a9a}
+.contact dt{color:#F6F6F6}
 .contact dd{margin:0;white-space:nowrap}
 .contact .btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .btn.ghost{background:transparent;color:inherit;border:1px solid currentColor}
@@ -123,9 +124,9 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 @media(max-width:700px){.svc,.contact .wrap{grid-template-columns:minmax(0,1fr)}.list li{grid-template-columns:minmax(0,1fr)}.nav{display:none}}
 @media(max-width:520px){.work{grid-template-columns:minmax(0,1fr)}.steps{grid-template-columns:minmax(0,1fr)}.hero{min-height:560px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.qr{margin:16px 0 0;display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#fff;border-radius:12px}
+.qr{margin:16px 0 0;display:inline-flex;flex-direction:column;align-items:center;gap:6px;padding:10px;background:#FFFFFF;border-radius:12px}
 .qr img{display:block;width:132px;height:132px;image-rendering:pixelated}
-.qr figcaption{font-size:13px;color:#111}
+.qr figcaption{font-size:13px;color:#212121}
 </style>
 
 </head>
@@ -141,7 +142,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>在韓國辦活動，交給我們從頭到尾。</h1><p>維美創 WE MAKE A 是以首爾、釜山為據點的 PCO・DMC，活動遍及全韓國。企業活動、獎勵旅遊團體活動、節慶、公演與快閃店，由自家團隊一手包辦企劃、設計、影像與現場執行。</p><a class="btn" href="#contact">洽詢活動</a></div>
 </section>
-<section class="facts band"><div class="wrap"><div><b>一站式服務</b><span>企劃、設計、影像、現場執行同一團隊</span></div><div><b>全韓國執行</b><span>首爾・釜山據點，全國皆可執行</span></div><div><b>國際會議企劃業</b><span>登記國際會議企劃業與綜合旅行業</span></div><div><b>ISO 9001 · 14001 · 45001</b><span>品質、環境、職業安全衛生認證</span></div></div></section>
+<section class="facts band"><div class="wrap"><div><b>一站式服務</b><span>企劃、設計、影像、現場執行同一團隊</span></div><div><b>全韓國執行</b><span>首爾・釜山據點，全國皆可執行</span></div><div><b>國際會議企劃業</b><span>登記國際會議企劃業與綜合旅行業</span></div><div><b>ISO 認證</b><span>ISO 9001・14001・45001（品質、環境、職業安全衛生）</span></div></div></section>
 <section class="band" id="services"><div class="wrap svc">
 <div><h2>服務項目</h2><p class="lead">從第一次洽詢到結案報告，只需一個窗口。設計與影像團隊就在同一間辦公室，企劃內容能原原本本呈現在活動現場。</p></div>
 <ul class="list"><li><h3>獎勵旅遊・團體活動</h3><p>來韓國的企業團體歡迎晚宴、團隊建立、主題派對與在地體驗。</p></li><li><h3>節慶・公演</h3><p>城市節慶、音樂會、運動賽事活動，含藝人邀請與舞台製作。</p></li><li><h3>企業活動・典禮</h3><p>發表會、週年慶典、頒獎典禮、開幕與竣工典禮。</p></li><li><h3>快閃店・展覽</h3><p>品牌快閃店與展覽攤位，從空間設計到施工與營運。</p></li><li><h3>活動影像</h3><p>精華影片、直播與企業宣傳影片，由自家團隊拍攝。</p></li></ul>
