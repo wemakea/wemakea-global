@@ -70,9 +70,13 @@ h3{font-size:20px;line-height:1.2}
 .cap{position:absolute;right:max(5vw,16px);top:18px;z-index:1;font-size:13px;color:#F6F6F6}
 .facts{background:var(--panel);color:var(--ink)}
 .facts span{color:var(--soft)}
-.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:24px}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}
+@media(max-width:1180px){.facts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.facts .wrap{grid-template-columns:minmax(0,1fr)}}
 .facts b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
-.facts span{font-size:15px}
+.facts span{display:block;margin-top:6px;font-size:15px;line-height:1.55}
+.facts span i{display:block;font-style:normal}
+:lang(ja) .facts span i,:lang(zh) .facts span i{white-space:nowrap}
 .svc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
 .svc p.lead{color:var(--soft);font-size:17px;max-width:42ch}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
@@ -142,7 +146,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>在韓國辦活動，交給我們從頭到尾。</h1><p>維美創 WE MAKE A 是以首爾、釜山為據點的 PCO・DMC，活動遍及全韓國。企業活動、獎勵旅遊團體活動、節慶、公演與快閃店，由自家團隊一手包辦企劃、設計、影像與現場執行。</p><a class="btn" href="#contact">洽詢活動</a></div>
 </section>
-<section class="facts band"><div class="wrap"><div><b>一站式服務</b><span>企劃、設計、影像、現場執行同一團隊</span></div><div><b>全韓國執行</b><span>首爾・釜山據點，全國皆可執行</span></div><div><b>國際會議企劃業</b><span>登記國際會議企劃業與綜合旅行業</span></div><div><b>ISO 認證</b><span>ISO 9001・14001・45001（品質、環境、職業安全衛生）</span></div></div></section>
+<section class="facts band"><div class="wrap"><div><b>一站式服務</b><span><i>企劃、設計、影像、現場執行</i><i>同一團隊完成</i></span></div><div><b>全韓國執行</b><span><i>首爾・釜山據點</i><i>活動遍及全韓國</i></span></div><div><b>PCO 登記</b><span><i>國際會議企劃業</i><i>綜合旅行業 登記</i></span></div><div><b>ISO 認證</b><span><i>ISO 9001・14001・45001</i><i>品質、環境、職業安全衛生</i></span></div></div></section>
 <section class="band" id="services"><div class="wrap svc">
 <div><h2>服務項目</h2><p class="lead">從第一次洽詢到結案報告，只需一個窗口。設計與影像團隊就在同一間辦公室，企劃內容能原原本本呈現在活動現場。</p></div>
 <ul class="list"><li><h3>獎勵旅遊・團體活動</h3><p>來韓國的企業團體歡迎晚宴、團隊建立、主題派對與在地體驗。</p></li><li><h3>節慶・公演</h3><p>城市節慶、音樂會、運動賽事活動，含藝人邀請與舞台製作。</p></li><li><h3>企業活動・典禮</h3><p>發表會、週年慶典、頒獎典禮、開幕與竣工典禮。</p></li><li><h3>快閃店・展覽</h3><p>品牌快閃店與展覽攤位，從空間設計到施工與營運。</p></li><li><h3>活動影像</h3><p>精華影片、直播與企業宣傳影片，由自家團隊拍攝。</p></li></ul>

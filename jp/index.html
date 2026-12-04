@@ -70,9 +70,13 @@ h3{font-size:20px;line-height:1.2}
 .cap{position:absolute;right:max(5vw,16px);top:18px;z-index:1;font-size:13px;color:#F6F6F6}
 .facts{background:var(--panel);color:var(--ink)}
 .facts span{color:var(--soft)}
-.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:24px}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}
+@media(max-width:1180px){.facts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.facts .wrap{grid-template-columns:minmax(0,1fr)}}
 .facts b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
-.facts span{font-size:15px}
+.facts span{display:block;margin-top:6px;font-size:15px;line-height:1.55}
+.facts span i{display:block;font-style:normal}
+:lang(ja) .facts span i,:lang(zh) .facts span i{white-space:nowrap}
 .svc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
 .svc p.lead{color:var(--soft);font-size:17px;max-width:42ch}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
@@ -142,7 +146,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>韓国でのイベントを、企画から当日まで。</h1><p>WE MAKE A（ウィメイカー）はソウルと釜山に拠点を置くPCO・DMCです。韓国全土で企業イベント、式典、会議、ポップアップストアを自社チームで企画・制作・運営しています。</p><a class="btn" href="#contact">イベントのご相談はこちら</a></div>
 </section>
-<section class="facts band"><div class="wrap"><div><b>自社一貫体制</b><span>企画・デザイン・映像・現場運営を一つのチームで</span></div><div><b>全国対応</b><span>ソウル・釜山に拠点、韓国全土で実施</span></div><div><b>国際会議企画業</b><span>国際会議企画業・総合旅行業に登録</span></div><div><b>ISO認証</b><span>ISO 9001・14001・45001（品質・環境・労働安全衛生）</span></div></div></section>
+<section class="facts band"><div class="wrap"><div><b>自社一貫体制</b><span><i>企画・デザイン・映像・現場運営を</i><i>一つのチームで</i></span></div><div><b>全国対応</b><span><i>ソウル・釜山に拠点</i><i>韓国全土で実施</i></span></div><div><b>PCO登録</b><span><i>国際会議企画業</i><i>総合旅行業 登録</i></span></div><div><b>ISO認証</b><span><i>ISO 9001・14001・45001</i><i>品質・環境・労働安全衛生</i></span></div></div></section>
 <section class="band" id="services"><div class="wrap svc">
 <div><h2>サービス</h2><p class="lead">最初のご相談から結果報告まで、窓口は一つです。デザインと映像のチームが同じオフィスにいるため、計画したものがそのまま当日の会場に再現されます。</p></div>
 <ul class="list"><li><h3>企業イベント</h3><p>新製品発表会、代理店・協力会社ミーティング、周年記念式典、懇親会。</p></li><li><h3>式典・授賞式</h3><p>竣工式、開所式、授賞式、学位授与式など、進行の正確さが求められる式典。</p></li><li><h3>会議・フォーラム</h3><p>国際会議、ビジネスフォーラム、セミナー、交流会。受付・儀典まで対応。</p></li><li><h3>ポップアップ・展示</h3><p>ブランドのポップアップストア、展示ブースの空間デザインから施工・運営まで。</p></li><li><h3>イベント映像</h3><p>ハイライト映像、ライブ配信、企業PR映像を自社クルーで制作。</p></li></ul>

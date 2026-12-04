@@ -70,9 +70,13 @@ h3{font-size:20px;line-height:1.2}
 .cap{position:absolute;right:max(5vw,16px);top:18px;z-index:1;font-size:13px;color:#F6F6F6}
 .facts{background:var(--panel);color:var(--ink)}
 .facts span{color:var(--soft)}
-.facts .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(13em,1fr));gap:24px}
+.facts .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 24px}
+@media(max-width:1180px){.facts .wrap{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.facts .wrap{grid-template-columns:minmax(0,1fr)}}
 .facts b{display:block;font:700 clamp(26px,3vw,36px)/1.1 "Space Grotesk",sans-serif;letter-spacing:-.02em}
-.facts span{font-size:15px}
+.facts span{display:block;margin-top:6px;font-size:15px;line-height:1.55}
+.facts span i{display:block;font-style:normal}
+:lang(ja) .facts span i,:lang(zh) .facts span i{white-space:nowrap}
 .svc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr);gap:clamp(24px,5vw,72px)}
 .svc p.lead{color:var(--soft);font-size:17px;max-width:42ch}
 .list{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
@@ -142,7 +146,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 <button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>韩国入境 MICE・会奖・活动一站式服务</h1><p>维美创 WE MAKE A 是以首尔、釜山为据点的 PCO・DMC，活动覆盖韩国全境。从入境团组的会议、颁奖、晚宴到大型典礼与演出，策划、设计、影像与现场执行全部由自有团队完成。</p><a class="btn" href="#contact">咨询活动</a></div>
 </section>
-<section class="facts band"><div class="wrap"><div><b>一站式服务</b><span>策划、设计、影像、现场执行同一团队</span></div><div><b>全国执行</b><span>首尔・釜山据点，覆盖韩国全境</span></div><div><b>国际会议策划业</b><span>注册国际会议策划业与综合旅行业</span></div><div><b>ISO 认证</b><span>ISO 9001・14001・45001（质量、环境、职业健康安全）</span></div></div></section>
+<section class="facts band"><div class="wrap"><div><b>一站式服务</b><span><i>策划、设计、影像、现场执行</i><i>同一团队完成</i></span></div><div><b>全国执行</b><span><i>首尔・釜山据点</i><i>覆盖韩国全境</i></span></div><div><b>PCO 资质</b><span><i>国际会议策划业</i><i>综合旅行业 注册</i></span></div><div><b>ISO 认证</b><span><i>ISO 9001・14001・45001</i><i>质量、环境、职业健康安全</i></span></div></div></section>
 <section class="band" id="services"><div class="wrap svc">
 <div><h2>服务内容</h2><p class="lead">从首次咨询到总结报告，只需一个对接窗口。设计与影像团队与项目团队在同一办公室，方案能原样落地到活动现场。</p></div>
 <ul class="list"><li><h3>会奖旅游・入境团组</h3><p>会议、颁奖典礼、欢迎晚宴、团队建设，并可协调地接服务。</p></li><li><h3>大型典礼</h3><p>政府与公共机构纪念仪式、颁奖典礼、开幕式、竣工典礼。</p></li><li><h3>演出・节庆</h3><p>音乐会、城市节庆、主题派对，包括艺人邀请与舞台制作。</p></li><li><h3>快闪店・展览</h3><p>品牌快闪店与展位，从空间设计到搭建与运营。</p></li><li><h3>活动影像</h3><p>精彩集锦、直播与企业宣传片，由自有团队拍摄。</p></li></ul>
