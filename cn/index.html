@@ -18,6 +18,7 @@
 <meta property="og:description" content="维美创 WE MAKE A 是韩国的活动策划公司，提供韩国入境 MICE、会奖旅游、大型典礼、演出与活动执行一站式服务。">
 <meta property="og:image" content="https://global.wma.co.kr/img/C031-hero.webp">
 <link rel="preload" as="image" href="../img/hero-poster.webp" fetchpriority="high">
+<link rel="preconnect" href="https://player.vimeo.com"><link rel="preconnect" href="https://vod-adaptive-ak.vimeocdn.com">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://wma.co.kr/#organization", "name": "维美创 WE MAKE A Co., Ltd.", "alternateName": ["WE MAKE A Co., Ltd.", "WEMAKEA", "위메이커", "주식회사 위메이커", "维美创", "維美創"], "url": "https://global.wma.co.kr/cn/", "sameAs": ["https://wma.co.kr/", "https://www.linkedin.com/company/wemakea"], "logo": "https://global.wma.co.kr/img/logo-black.png", "email": "we@wma.co.kr", "telephone": "+82-10-2962-2457", "foundingDate": "2018-11", "areaServed": "KR", "slogan": "we can make a difference.", "address": {"@type": "PostalAddress", "streetAddress": "668 Jungang-daero, #407, Busanjin-gu", "addressLocality": "Busan", "addressCountry": "KR"}}</script>
 <style>
@@ -55,6 +56,8 @@ h3{font-size:20px;line-height:1.2}
 .lang a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hero{position:relative;min-height:min(78svh,760px);display:grid;align-items:end;color:#fff;background:#111}
 .hero img,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hvw{position:absolute;inset:0;overflow:hidden}
+.hvw iframe{position:absolute;top:50%;left:50%;width:177.78vh;height:56.25vw;min-width:100%;min-height:100%;transform:translate(-50%,-50%);border:0;pointer-events:none}
 .hero .vbtn{position:absolute;z-index:2;right:max(5vw,16px);top:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#fff;font-size:12px;cursor:pointer}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,transparent 50%,rgba(0,0,0,.5))}
 .hero .in{position:relative;z-index:1;padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1240px;margin:0 auto;width:100%}
@@ -134,7 +137,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </div></header>
 <main id="top">
 <section class="hero">
-<video class="hv" id="hv" autoplay muted loop playsinline preload="metadata" poster="../img/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="../video/hero-854.mp4" type="video/mp4" media="(max-width:900px)"><source src="../video/hero-1280.mp4" type="video/mp4"></video>
+<div class="hvw" aria-hidden="true"><img src="../img/hero-poster.webp" width="1280" height="720" alt="" fetchpriority="high"><iframe id="hv" src="https://player.vimeo.com/video/1221992054?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;autopause=0&amp;dnt=1" title="WE MAKE A showreel" allow="autoplay; fullscreen; picture-in-picture" tabindex="-1" loading="eager"></iframe></div>
 <button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>韩国入境 MICE・会奖・活动一站式服务</h1><p>维美创 WE MAKE A 是以首尔、釜山为据点的 PCO・DMC，活动覆盖韩国全境。从入境团组的会议、颁奖、晚宴到大型典礼与演出，策划、设计、影像与现场执行全部由自有团队完成。</p><a class="btn" href="#contact">咨询活动</a></div>
 </section>
@@ -152,6 +155,6 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </div></section>
 </main>
 <footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · 营业执照号 298-87-03022</span><span>we can make a difference.</span></div></footer>
-<script>(function(){var v=document.getElementById("hv"),b=document.getElementById("vbtn");if(!v)return;var c=navigator.connection;function s(p){b.textContent=p?"▶":"❚❚";b.setAttribute("aria-label",p?"Play video":"Pause video")}if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(c&&c.saveData)){v.removeAttribute("autoplay");v.pause();s(1)}b.addEventListener("click",function(){if(v.paused){v.play();s(0)}else{v.pause();s(1)}});var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})})();</script>
+<script>(function(){var f=document.getElementById("hv"),w=f&&f.parentNode,b=document.getElementById("vbtn"),p=0;if(!f)return;function fit(){var W=w.clientWidth,H=w.clientHeight,x=Math.max(W,H*16/9);f.style.width=x+"px";f.style.height=(x*9/16)+"px"}fit();addEventListener("resize",fit);function cmd(m){f.contentWindow.postMessage(JSON.stringify({method:m}),"https://player.vimeo.com")}function s(){b.textContent=p?"▶":"❚❚";b.setAttribute("aria-label",p?"Play video":"Pause video")}var c=navigator.connection;if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(c&&c.saveData)){f.addEventListener("load",function(){cmd("pause")});p=1;s()}b.addEventListener("click",function(){p=!p;cmd(p?"pause":"play");s()})})();</script>
 </body>
 </html>

@@ -277,6 +277,7 @@ def page(code, d):
 <meta property="og:description" content="{e(d['desc'])}">
 <meta property="og:image" content="{SITE}/img/{d['hero']}-hero.webp">
 <link rel="preload" as="image" href="../img/hero-poster.webp" fetchpriority="high">
+<link rel="preconnect" href="https://player.vimeo.com"><link rel="preconnect" href="https://vod-adaptive-ak.vimeocdn.com">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {style}
@@ -289,7 +290,7 @@ def page(code, d):
 </div></header>
 <main id="top">
 <section class="hero">
-<video class="hv" id="hv" autoplay muted loop playsinline preload="metadata" poster="../img/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="../video/hero-854.mp4" type="video/mp4" media="(max-width:900px)"><source src="../video/hero-1280.mp4" type="video/mp4"></video>
+<div class="hvw" aria-hidden="true"><img src="../img/hero-poster.webp" width="1280" height="720" alt="" fetchpriority="high"><iframe id="hv" src="https://player.vimeo.com/video/1221992054?background=1&amp;autoplay=1&amp;loop=1&amp;muted=1&amp;autopause=0&amp;dnt=1" title="WE MAKE A showreel" allow="autoplay; fullscreen; picture-in-picture" tabindex="-1" loading="eager"></iframe></div>
 <button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>{e(d['h1'])}</h1><p>{e(d['lead'])}</p><a class="btn" href="#contact">{e(d['cta'])}</a></div>
 </section>
@@ -307,7 +308,7 @@ def page(code, d):
 </div></section>
 </main>
 <footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · {e(d['foot'])}</span><span>we can make a difference.</span></div></footer>
-<script>(function(){{var v=document.getElementById("hv"),b=document.getElementById("vbtn");if(!v)return;var c=navigator.connection;function s(p){{b.textContent=p?"▶":"❚❚";b.setAttribute("aria-label",p?"Play video":"Pause video")}}if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(c&&c.saveData)){{v.removeAttribute("autoplay");v.pause();s(1)}}b.addEventListener("click",function(){{if(v.paused){{v.play();s(0)}}else{{v.pause();s(1)}}}});var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){{}})}})();</script>
+<script>(function(){{var f=document.getElementById("hv"),w=f&&f.parentNode,b=document.getElementById("vbtn"),p=0;if(!f)return;function fit(){{var W=w.clientWidth,H=w.clientHeight,x=Math.max(W,H*16/9);f.style.width=x+"px";f.style.height=(x*9/16)+"px"}}fit();addEventListener("resize",fit);function cmd(m){{f.contentWindow.postMessage(JSON.stringify({{method:m}}),"https://player.vimeo.com")}}function s(){{b.textContent=p?"▶":"❚❚";b.setAttribute("aria-label",p?"Play video":"Pause video")}}var c=navigator.connection;if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(c&&c.saveData)){{f.addEventListener("load",function(){{cmd("pause")}});p=1;s()}}b.addEventListener("click",function(){{p=!p;cmd(p?"pause":"play");s()}})}})();</script>
 </body>
 </html>
 """
