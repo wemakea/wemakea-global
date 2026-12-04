@@ -276,7 +276,7 @@ def page(code, d):
 <meta property="og:title" content="{e(d['title'])}">
 <meta property="og:description" content="{e(d['desc'])}">
 <meta property="og:image" content="{SITE}/img/{d['hero']}-hero.webp">
-<link rel="preload" as="image" href="../img/{d['hero']}-hero.webp" fetchpriority="high">
+<link rel="preload" as="image" href="../img/hero-poster.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
 <script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>
 {style}
@@ -289,8 +289,8 @@ def page(code, d):
 </div></header>
 <main id="top">
 <section class="hero">
-<img src="../img/{d['hero']}-hero.webp" width="1600" height="900" fetchpriority="high" alt="{e(d['cap'])}">
-<span class="cap">{e(d['cap'])}</span>
+<video class="hv" id="hv" autoplay muted loop playsinline preload="metadata" poster="../img/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="../video/hero-854.mp4" type="video/mp4" media="(max-width:900px)"><source src="../video/hero-1280.mp4" type="video/mp4"></video>
+<button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>{e(d['h1'])}</h1><p>{e(d['lead'])}</p><a class="btn" href="#contact">{e(d['cta'])}</a></div>
 </section>
 <section class="facts band"><div class="wrap">{facts}</div></section>
@@ -307,6 +307,7 @@ def page(code, d):
 </div></section>
 </main>
 <footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · {e(d['foot'])}</span><span>we can make a difference.</span></div></footer>
+<script>(function(){{var v=document.getElementById("hv"),b=document.getElementById("vbtn");if(!v)return;var c=navigator.connection;function s(p){{b.textContent=p?"▶":"❚❚";b.setAttribute("aria-label",p?"Play video":"Pause video")}}if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(c&&c.saveData)){{v.removeAttribute("autoplay");v.pause();s(1)}}b.addEventListener("click",function(){{if(v.paused){{v.play();s(0)}}else{{v.pause();s(1)}}}});var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){{}})}})();</script>
 </body>
 </html>
 """

@@ -17,7 +17,7 @@
 <meta property="og:title" content="維美創 WE MAKE A | 韓國活動企劃・獎勵旅遊・PCO">
 <meta property="og:description" content="維美創 WE MAKE A 是韓國的活動企劃公司，提供企業活動、獎勵旅遊團體活動、節慶、快閃店與影像製作，從企劃到現場執行一站式服務。">
 <meta property="og:image" content="https://global.wma.co.kr/img/F014-hero.webp">
-<link rel="preload" as="image" href="../img/F014-hero.webp" fetchpriority="high">
+<link rel="preload" as="image" href="../img/hero-poster.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://wma.co.kr/#organization", "name": "維美創 WE MAKE A Co., Ltd.", "alternateName": ["WE MAKE A Co., Ltd.", "WEMAKEA", "위메이커", "주식회사 위메이커", "维美创", "維美創"], "url": "https://global.wma.co.kr/tw/", "sameAs": ["https://wma.co.kr/", "https://www.linkedin.com/company/wemakea"], "logo": "https://global.wma.co.kr/img/logo-black.png", "email": "we@wma.co.kr", "telephone": "+82-10-2962-2457", "foundingDate": "2018-11", "areaServed": "KR", "slogan": "we can make a difference.", "address": {"@type": "PostalAddress", "streetAddress": "668 Jungang-daero, #407, Busanjin-gu", "addressLocality": "Busan", "addressCountry": "KR"}}</script>
 <style>
@@ -54,7 +54,8 @@ h3{font-size:20px;line-height:1.2}
 .lang a{white-space:nowrap;text-decoration:none;padding:6px 9px;border-radius:999px;border:1px solid var(--line)}
 .lang a[aria-current]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .hero{position:relative;min-height:min(78svh,760px);display:grid;align-items:end;color:#fff;background:#111}
-.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero img,.hero video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero .vbtn{position:absolute;z-index:2;right:max(5vw,16px);top:16px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.3);color:#fff;font-size:12px;cursor:pointer}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(0,0,0,.78) 0%,rgba(0,0,0,.45) 55%,rgba(0,0,0,.15) 100%),linear-gradient(180deg,transparent 50%,rgba(0,0,0,.5))}
 .hero .in{position:relative;z-index:1;padding:clamp(28px,5vw,72px) max(5vw,16px);max-width:1240px;margin:0 auto;width:100%}
 .hero h1{font-size:clamp(34px,5.6vw,70px);max-width:16em}
@@ -133,8 +134,8 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </div></header>
 <main id="top">
 <section class="hero">
-<img src="../img/F014-hero.webp" width="1600" height="900" fetchpriority="high" alt="2025 全球平澤國際交流節">
-<span class="cap">2025 全球平澤國際交流節</span>
+<video class="hv" id="hv" autoplay muted loop playsinline preload="metadata" poster="../img/hero-poster.webp" aria-hidden="true" tabindex="-1"><source src="../video/hero-854.mp4" type="video/mp4" media="(max-width:900px)"><source src="../video/hero-1280.mp4" type="video/mp4"></video>
+<button class="vbtn" id="vbtn" type="button" aria-label="Pause video">❚❚</button>
 <div class="in"><h1>在韓國辦活動，交給我們從頭到尾。</h1><p>維美創 WE MAKE A 是以首爾、釜山為據點的 PCO・DMC，活動遍及全韓國。企業活動、獎勵旅遊團體活動、節慶、公演與快閃店，由自家團隊一手包辦企劃、設計、影像與現場執行。</p><a class="btn" href="#contact">洽詢活動</a></div>
 </section>
 <section class="facts band"><div class="wrap"><div><b>一站式服務</b><span>企劃、設計、影像、現場執行同一團隊</span></div><div><b>全韓國執行</b><span>首爾・釜山據點，全國皆可執行</span></div><div><b>國際會議企劃業</b><span>登記國際會議企劃業與綜合旅行業</span></div><div><b>ISO 9001 · 14001 · 45001</b><span>品質、環境、職業安全衛生認證</span></div></div></section>
@@ -151,5 +152,6 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </div></section>
 </main>
 <footer><div class="wrap"><span>© WE MAKE A Co., Ltd. · 營業登記號碼 298-87-03022</span><span>we can make a difference.</span></div></footer>
+<script>(function(){var v=document.getElementById("hv"),b=document.getElementById("vbtn");if(!v)return;var c=navigator.connection;function s(p){b.textContent=p?"▶":"❚❚";b.setAttribute("aria-label",p?"Play video":"Pause video")}if((window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches)||(c&&c.saveData)){v.removeAttribute("autoplay");v.pause();s(1)}b.addEventListener("click",function(){if(v.paused){v.play();s(0)}else{v.pause();s(1)}});var p=v.play&&v.play();if(p&&p.catch)p.catch(function(){})})();</script>
 </body>
 </html>
