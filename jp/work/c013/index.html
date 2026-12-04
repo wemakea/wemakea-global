@@ -33,9 +33,12 @@ h3{font-size:20px;line-height:1.2}
 .wrap{max-width:1240px;margin:0 auto}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
-.logo{height:28px;width:auto}
-:root[data-theme=dark] .logo{filter:invert(1)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.brand{display:inline-flex;line-height:0}
+.logo{height:40px;width:auto}
+.logo.lw{display:none}
+:root[data-theme=dark] .logo.lb{display:none}
+:root[data-theme=dark] .logo.lw{display:inline}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo.lb{display:none}:root:not([data-theme=light]) .logo.lw{display:inline}}
 .nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-weight:500;font-size:15px}
 .nav a{text-decoration:none;padding:8px 0}
 .lang{display:flex;flex-wrap:wrap;gap:4px;font-size:14px}
@@ -115,7 +118,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a href="../../"><img class="logo" src="../../../img/logo.png" width="156" height="28" alt="WE MAKE A"></a>
+<a href="../../" class="brand"><img class="logo lb" src="../../../img/logo-black.png" width="82" height="40" alt="WE MAKE A"><img class="logo lw" src="../../../img/logo-white.png" width="82" height="40" alt="" aria-hidden="true"></a>
 <nav class="nav"><a href="../../#services">サービス</a><a href="../../#work">実績</a><a href="../../#about">会社概要</a><a href="../../#contact">お問い合わせ</a></nav>
 <div class="lang"><a href="../../../en/">EN</a><a href="../../../jp/" aria-current="page">日本語</a><a href="../../../tw/">繁體中文</a><a href="../../../cn/">简体中文</a><a href="https://wma.co.kr/" lang="ko">한국어</a></div>
 </div></header>

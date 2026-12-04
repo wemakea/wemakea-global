@@ -13,13 +13,13 @@
 <link rel="alternate" hreflang="zh-Hant-TW" href="https://global.wma.co.kr/tw/">
 <link rel="alternate" hreflang="zh-Hans-CN" href="https://global.wma.co.kr/cn/">
 <link rel="alternate" hreflang="ko" href="https://wma.co.kr/">
-<link rel="alternate" hreflang="x-default" href="https://global.wma.co.kr/en/">
+<link rel="alternate" hreflang="x-default" href="https://global.wma.co.kr/">
 <meta property="og:title" content="WE MAKE A | Event Agency, PCO &amp; DMC in Korea">
 <meta property="og:description" content="WE MAKE A Co., Ltd. is a Korean PCO, PEO and DMC with offices in Seoul and Busan, planning and running corporate events, conferences, festivals, pop-up stores and event videos fully in-house.">
 <meta property="og:image" content="https://global.wma.co.kr/img/C075-hero.webp">
 <link rel="preload" as="image" href="../img/C075-hero.webp" fetchpriority="high">
 <link rel="preload" as="font" type="font/woff2" href="../fonts/space-grotesk-latin-700-normal.woff2" crossorigin>
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://wma.co.kr/#organization", "name": "WE MAKE A Co., Ltd.", "alternateName": ["WE MAKE A Co., Ltd.", "WEMAKEA", "위메이커", "주식회사 위메이커", "维美创", "維美創"], "url": "https://global.wma.co.kr/en/", "sameAs": ["https://wma.co.kr/", "https://www.linkedin.com/company/wemakea"], "logo": "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png", "email": "we@wma.co.kr", "telephone": "+82-10-2962-2457", "foundingDate": "2018-11", "areaServed": "KR", "slogan": "we can make a difference.", "address": {"@type": "PostalAddress", "streetAddress": "668 Jungang-daero, #407, Busanjin-gu", "addressLocality": "Busan", "addressCountry": "KR"}}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Organization", "@id": "https://wma.co.kr/#organization", "name": "WE MAKE A Co., Ltd.", "alternateName": ["WE MAKE A Co., Ltd.", "WEMAKEA", "위메이커", "주식회사 위메이커", "维美创", "維美創"], "url": "https://global.wma.co.kr/en/", "sameAs": ["https://wma.co.kr/", "https://www.linkedin.com/company/wemakea"], "logo": "https://global.wma.co.kr/img/logo-black.png", "email": "we@wma.co.kr", "telephone": "+82-10-2962-2457", "foundingDate": "2018-11", "areaServed": "KR", "slogan": "we can make a difference.", "address": {"@type": "PostalAddress", "streetAddress": "668 Jungang-daero, #407, Busanjin-gu", "addressLocality": "Busan", "addressCountry": "KR"}}</script>
 <style>
 @font-face{font-family:"Space Grotesk";font-weight:700;font-display:swap;src:url(../fonts/space-grotesk-latin-700-normal.woff2) format("woff2")}
 /* VOICE  occasion-grade company site, confident and calm, for overseas planners choosing a Korean partner
@@ -42,9 +42,12 @@ h3{font-size:20px;line-height:1.2}
 .wrap{max-width:1240px;margin:0 auto}
 .top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
 .top .wrap{display:flex;align-items:center;gap:20px;padding:12px max(5vw,16px);flex-wrap:wrap}
-.logo{height:28px;width:auto}
-:root[data-theme=dark] .logo{filter:invert(1)}
-@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo{filter:invert(1)}}
+.brand{display:inline-flex;line-height:0}
+.logo{height:40px;width:auto}
+.logo.lw{display:none}
+:root[data-theme=dark] .logo.lb{display:none}
+:root[data-theme=dark] .logo.lw{display:inline}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .logo.lb{display:none}:root:not([data-theme=light]) .logo.lw{display:inline}}
 .nav{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-weight:500;font-size:15px}
 .nav a{text-decoration:none;padding:8px 0}
 .lang{display:flex;flex-wrap:wrap;gap:4px;font-size:14px}
@@ -124,7 +127,7 @@ footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a href="#top"><img class="logo" src="../img/logo.png" width="156" height="28" alt="WE MAKE A"></a>
+<a href="#top" class="brand"><img class="logo lb" src="../img/logo-black.png" width="82" height="40" alt="WE MAKE A"><img class="logo lw" src="../img/logo-white.png" width="82" height="40" alt="" aria-hidden="true"></a>
 <nav class="nav"><a href="#services">Services</a><a href="#work">Work</a><a href="#about">About</a><a href="#contact">Contact</a></nav>
 <div class="lang"><a href="../en/" aria-current="page">EN</a><a href="../jp/">日本語</a><a href="../tw/">繁體中文</a><a href="../cn/">简体中文</a><a href="https://wma.co.kr/" lang="ko">한국어</a></div>
 </div></header>

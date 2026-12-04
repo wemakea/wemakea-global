@@ -5,10 +5,10 @@ import html, json, os, re
 
 PREVIEW = os.environ.get("PREVIEW", "0") == "1"
 CDN = "https://cdn.imweb.me/thumbnail/"  # source only; pages use ../img/
-LOGO_SRC = "https://cdn.imweb.me/upload/S202404052390bc6788473/e343437c5f3d2.png"
-LOGO = "../img/logo.png"
+LOGO_SRC = "https://global.wma.co.kr/img/logo-black.png"
+LOGO = "../img/"
 SITE = "https://global.wma.co.kr"
-LASTMOD = "2026-12-03"
+LASTMOD = "2026-12-04"
 
 IMG = {
  "C075":"20260903/054476f0cae7b.jpg","C029-1":"20250410/c22d5a409e5dc.jpg","C052":"20260409/940845e6765be.jpg",
@@ -239,7 +239,7 @@ e = html.escape
 
 def page(code, d):
     alts = "\n".join(f'<link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{SITE}/{c}/">' for c, _ in LANG_LABEL)
-    alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/en/">'
+    alts += f'\n<link rel="alternate" hreflang="ko" href="https://wma.co.kr/">\n<link rel="alternate" hreflang="x-default" href="{SITE}/">'
     ld = {"@context":"https://schema.org","@type":"Organization","@id":"https://wma.co.kr/#organization",
           "name":d["name"],"alternateName":["WE MAKE A Co., Ltd.","WEMAKEA","위메이커","주식회사 위메이커","维美创","維美創"],
           "url":f"{SITE}/{code}/","sameAs":["https://wma.co.kr/","https://www.linkedin.com/company/wemakea"],"logo":LOGO_SRC,"email":"we@wma.co.kr",
@@ -283,7 +283,7 @@ def page(code, d):
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a href="#top"><img class="logo" src="{LOGO}" width="156" height="28" alt="WE MAKE A"></a>
+<a href="#top" class="brand"><img class="logo lb" src="{LOGO}logo-black.png" width="82" height="40" alt="WE MAKE A"><img class="logo lw" src="{LOGO}logo-white.png" width="82" height="40" alt="" aria-hidden="true"></a>
 <nav class="nav">{nav}</nav>
 <div class="lang">{lang}</div>
 </div></header>
@@ -365,7 +365,7 @@ def case(code, d, i):
 </head>
 <body>
 <header class="top"><div class="wrap">
-<a href="../../"><img class="logo" src="../../../img/logo.png" width="156" height="28" alt="WE MAKE A"></a>
+<a href="../../" class="brand"><img class="logo lb" src="../../../img/logo-black.png" width="82" height="40" alt="WE MAKE A"><img class="logo lw" src="../../../img/logo-white.png" width="82" height="40" alt="" aria-hidden="true"></a>
 <nav class="nav">{nav}</nav>
 <div class="lang">{lang}</div>
 </div></header>
@@ -407,7 +407,9 @@ if __name__ == "__main__":
         cs = [c for c in LANGS if (i is None or c in WORK[i])]
         path = (lambda c: f"{SITE}/{c}/") if i is None else (lambda c: f"{SITE}/{c}/work/{i.lower()}/")
         return "".join(f'<xhtml:link rel="alternate" hreflang="{LANGS[c]["hreflang"]}" href="{path(c)}"/>' for c in cs)
-    body = "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod>{alt_links(i)}</url>" for u, i in urls)
+    root_alts = alt_links(None) + f'<xhtml:link rel="alternate" hreflang="x-default" href="{SITE}/"/>'
+    body = f"<url><loc>{SITE}/</loc><lastmod>{LASTMOD}</lastmod>{root_alts}</url>"
+    body += "".join(f"<url><loc>{u}</loc><lastmod>{LASTMOD}</lastmod>{alt_links(i)}</url>" for u, i in urls)
     open(os.path.join(base, "sitemap.xml"), "w").write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">' + body + "</urlset>\n")
     # photo list for the images workflow
     # case photos come from the Works drive portfolio folders (see work.json "photos"), compressed into img/w/ by hand

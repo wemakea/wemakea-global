@@ -27,3 +27,8 @@ NS cns1~4.hostcocoa.com / A 아임웹(CloudFront) / MX kr1-aspmx1·2.worksmobile
 - Bing 웹마스터(wma.co.kr과 같은 계정): global.wma.co.kr 추가, 메타 태그(msvalidate.01)로 인증, sitemap.xml 제출. 인증 태그는 모든 페이지 <head>에 있음 — 지우면 인증 풀림
 - 네이버 서치어드바이저: 이 브라우저로는 열 수 없음. 이미 등록한 사이트맵을 네이버가 주기적으로 다시 읽음
 - 옛 아임웹 /en·/jp·/cn: 확인해 보니 이미 noindex,nofollow, 아임웹 사이트맵에도 없음, 구글 미등록 → 손대지 않음
+
+## 2026-12-04 글로벌 첫 화면·로고
+- 루트(global.wma.co.kr/) 원래값: 브라우저 언어로 /en·/jp·/tw·/cn·wma.co.kr로 자동 이동하는 noindex 리다이렉트 페이지 → 배경 영상(KME용 '2608_위메이커 홈페이지 v3.mp4' 압축본) + 언어 선택 랜딩으로 교체, 색인 허용, sitemap에 루트 추가, 각 언어 x-default를 루트로 변경. 404.html은 기존 리다이렉트 유지.
+- 영상: video/hero-1280.mp4(PC, 약 8.3MB)·hero-854.mp4(모바일, 약 4.5MB), 무음·반복, 포스터 img/hero-poster.webp.
+- 로고 원래값: img/logo.png(아임웹 CDN에서 받은 흰 배경 포함 PNG, 다크모드에서 색 반전 필터) → 구글 드라이브 '위메이커 BI 로고 (PNG 원본)'의 wemakea_logo_en_black/white.png(투명 여백만 잘라 640px)로 교체, 다크모드는 흰색 PNG로 바꿔 보여줌. 높이 28→40px.
