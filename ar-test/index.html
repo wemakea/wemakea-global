@@ -42,6 +42,9 @@ button.on{background:#b8f5d0;color:#111}
     <button class="alt" data-a="near" id="bNear">가깝게 5m</button>
     <button class="alt" data-a="far" id="bFar">멀리 5m</button>
   </div>
+  <div class="row" id="roofRow" style="display:none">
+    <button id="roofBtn" class="alt">지붕 열기</button>
+  </div>
   <div class="row">
     <button id="start">AR 시작</button>
   </div>
@@ -56,8 +59,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=9';
-import { buildInterior } from './interior.js?v=9';
+import { applyDomeMaterials } from './materials.js?v=10';
+import { buildInterior } from './interior.js?v=10';
+import { buildRoof } from './roof.js?v=10';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
@@ -105,6 +109,7 @@ function contactShadow() {
 }
 const dome = new THREE.Group();
 let domeReady = false;
+let roofMov = null;
 const inside = buildInterior(THREE, { A: 108, B: 125, FRONTH: 1, stageZ: -26, TIERS: [[.28, .45, 1.0, 15, 10], [.48, .62, 18, 34, 10], [.65, .77, 37, 52, 9]] });
 inside.group.rotation.y = Math.PI / 2; // 무대를 긴 축(-x) 끝으로
 
@@ -126,9 +131,12 @@ anchorG.add(placed);
 {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=9', g => {
-    applyDomeMaterials(THREE, g.scene, null);
-    dome.add(g.scene, inside.group, contactShadow());
+  loader.load('dome.glb?v=10', g => {
+    const M = applyDomeMaterials(THREE, g.scene, null);
+    const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
+    roofMov = buildRoof(THREE, M.roof, steel2);
+    dome.add(g.scene, inside.group, roofMov.group, contactShadow());
+    $('roofRow').style.display = 'flex';
     placed.add(dome.clone());
     domeReady = true;
     msg('돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.');
@@ -210,6 +218,12 @@ async function startAR() {
 }
 
 $('start').onclick = startAR;
+$('roofBtn').addEventListener('click', e => {
+  e.stopPropagation();
+  if (!roofMov) return;
+  roofMov.toggle(performance.now());
+  $('roofBtn').textContent = roofMov.open ? '지붕 닫기' : '지붕 열기';
+});
 const setMode = m => { mode = m; [['small','mSmall'],['mid','mMid'],['real','mReal']].forEach(([k,id]) => $(id).className = k === m ? 'on' : 'alt'); };
 $('mSmall').onclick = () => setMode('small');
 $('mMid').onclick = () => setMode('mid');
@@ -233,6 +247,7 @@ $('ui').addEventListener('beforexrselect', e => e.preventDefault());
 let frameN = 0;
 renderer.setAnimationLoop((t, frame) => {
   if (domeReady && (frameN++ % 3 === 0)) inside.update(t);
+  if (roofMov) roofMov.tick(performance.now());
   if (frame && hitSource) {
     const ref = renderer.xr.getReferenceSpace();
     const res = frame.getHitTestResults(hitSource);
