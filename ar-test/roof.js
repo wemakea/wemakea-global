@@ -7,7 +7,8 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   const TH = (P.THETA ?? 17) * Math.PI / 180, LIP = 4, MARGIN = 1.5, LIFT = 1.6, SKIRT = 2.4;
   const Xr = z => RA * Math.sqrt(Math.max(0, 1 - (z / RB) ** 2));
   const Rc = z => Math.sqrt(Xr(z) ** 2 + DD ** 2);
-  const phiOut = z => Math.atan2(Xr(z), DD) - TH - MARGIN / Rc(z);
+  const ZE = (P.ZE ?? .72) * RB;
+  const PHI = Math.atan2(Xr(ZE), DD) - TH - Math.PI / 180;   // 폭(각도) 일정: 반원통 조각
   let mat;
   {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
@@ -21,15 +22,15 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   }
   const group = new THREE.Group(); group.name = 'roof_moving';
   const pivots = [];
-  const NZ = 80, NA = 40;
+  const NZ = 60, NA = 40;
   for (const s of [-1, 1]) {
     const pivot = new THREE.Group(); pivot.position.set(0, YC, 0); group.add(pivot);
     const lift = LIFT + (s > 0 ? .25 : 0);
     const pos = [], uv = [];
     const W = NA + 3, H = NZ + 3;
     for (let i = -1; i <= NZ + 1; i++) {
-      const ii = Math.min(Math.max(i, 0), NZ), z = (-RB + 2 * RB * ii / NZ) * .998;
-      const R = Rc(z) + lift, p1 = Math.max(phiOut(z), 0), p0 = -.5 / R;
+      const ii = Math.min(Math.max(i, 0), NZ), z = -ZE + 2 * ZE * ii / NZ;
+      const R = Rc(z) + lift, p1 = PHI, p0 = -.5 / R;
       for (let j = -1; j <= NA + 1; j++) {
         const jj = Math.min(Math.max(j, 0), NA), ph = p0 + (Math.max(p1, p0) - p0) * jj / NA;
         const r = R - ((i < 0 || i > NZ || j < 0 || j > NA) ? SKIRT : 0);

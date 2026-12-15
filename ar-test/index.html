@@ -61,7 +61,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { applyDomeMaterials } from './materials.js?v=10';
 import { buildInterior } from './interior.js?v=10';
-import { buildRoof } from './roof.js?v=15';
+import { buildRoof } from './roof.js?v=16';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
@@ -131,7 +131,7 @@ anchorG.add(placed);
 {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=15', g => {
+  loader.load('dome.glb?v=16', g => {
     const M = applyDomeMaterials(THREE, g.scene, null);
     const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
     roofMov = buildRoof(THREE, M.roof, steel2);
