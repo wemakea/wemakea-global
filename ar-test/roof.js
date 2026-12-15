@@ -12,8 +12,8 @@ export function buildRoof(THREE, roofMat, steelMat, P = {}) {
   }
   const A = P.A ?? 125, B = P.B ?? 108, RIM = P.RIM ?? .915, WALL = P.WALL ?? 48, RISE = P.RISE ?? 46;
   const RA = A * RIM, RB = B * RIM, OX = (P.OX ?? .5) * RA, OZ = (P.OZ ?? 1.06) * RB, OP = P.OP ?? 6;
-  const LIP = 4, LIFT = 3.5, SKIRT = 3.6, TRAVEL = .42 * RA;
-  const roofY = (x, z) => { const q = 1 - (x / RA) ** 2 - (z / RB) ** 2; return q >= 0 ? WALL + RISE * Math.sqrt(q) : Math.max(WALL - 18, WALL - RISE * .9 * Math.sqrt(-q)); };
+  const LIP = 4, LIFT = 2.6, SKIRT = 2.2, TRAVEL = .42 * RA;
+  const roofY = (x, z) => { const q = 1 - (x / RA) ** 2 - (z / RB) ** 2; return WALL + 1 + RISE * Math.sqrt(Math.max(q, 0)); }; // 테두리 밖은 링 지붕 위로 평평하게
   const EX = OX + LIP, EZ = OZ + LIP;
   const Xr = z => RA * Math.sqrt(Math.max(0, 1 - (z / RB) ** 2));
   const xe = z => Math.min(EX * Math.pow(Math.max(0, 1 - (z / EZ) ** 2), 1 / OP), Xr(z) + LIP);
