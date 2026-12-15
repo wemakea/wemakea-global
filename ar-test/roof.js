@@ -1,5 +1,14 @@
-// 움직이는 지붕 두 장 (좌우로 갈라지며 열림). Blender 고정 지붕과 같은 식을 씀. 좌표 m, 앞쪽 +z.
-export function buildRoof(THREE, roofMat, steelMat, P = {}) {
+// 움직이는 지붕 두 장. 단단한 판이 앞뒤축(z) 둘레로 회전하며 좌우로 열림 (모양은 안 변함).
+// 고정 지붕(Blender)과 같은 회전면: y = YC + sqrt(Rc(z)^2 - x^2), Rc(z)^2 = Xr(z)^2 + DD^2
+export function buildRoof(THREE, _unused, steelMat, P = {}) {
+  const A = P.A ?? 125, B = P.B ?? 108, RIM = P.RIM ?? .915, WALL = P.WALL ?? 48, RISE = P.RISE ?? 46;
+  const RA = A * RIM, RB = B * RIM;
+  const DD = (RA ** 2 - RISE ** 2) / (2 * RISE), YC = WALL - DD;
+  const TH = (P.THETA ?? 17) * Math.PI / 180, LIP = 4, MARGIN = 1.5, LIFT = 1.6, SKIRT = 2.4;
+  const Xr = z => RA * Math.sqrt(Math.max(0, 1 - (z / RB) ** 2));
+  const Rc = z => Math.sqrt(Xr(z) ** 2 + DD ** 2);
+  const phiOut = z => Math.atan2(Xr(z), DD) - TH - MARGIN / Rc(z);
+  let mat;
   {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     const gr = x.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#e9eef4'); gr.addColorStop(.5, '#cfd8e2'); gr.addColorStop(1, '#e9eef4');
@@ -8,82 +17,57 @@ export function buildRoof(THREE, roofMat, steelMat, P = {}) {
     for (let k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(0, k * 64); x.lineTo(256, k * 64); x.stroke(); }
     x.lineWidth = 2; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 256); x.stroke();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-    roofMat = new THREE.MeshStandardMaterial({ map: t, metalness: .7, roughness: .22, side: THREE.DoubleSide });
+    mat = new THREE.MeshStandardMaterial({ map: t, metalness: .7, roughness: .22, side: THREE.DoubleSide });
   }
-  const A = P.A ?? 125, B = P.B ?? 108, RIM = P.RIM ?? .915, WALL = P.WALL ?? 48, RISE = P.RISE ?? 46;
-  const RA = A * RIM, RB = B * RIM, OX = (P.OX ?? .5) * RA, OZ = (P.OZ ?? 1.06) * RB, OP = P.OP ?? 6;
-  const LIP = 4, LIFT = 2.6, SKIRT = 2.2, TRAVEL = .42 * RA;
-  const roofY = (x, z) => { const q = 1 - (x / RA) ** 2 - (z / RB) ** 2; return WALL + 1 + RISE * Math.sqrt(Math.max(q, 0)); }; // 테두리 밖은 링 지붕 위로 평평하게
-  const EX = OX + LIP, EZ = OZ + LIP;
-  const Xr = z => RA * Math.sqrt(Math.max(0, 1 - (z / RB) ** 2));
-  const xe = z => Math.min(EX * Math.pow(Math.max(0, 1 - (z / EZ) ** 2), 1 / OP), Xr(z) + LIP);
-  const NZ = 72, NX = 40;
   const group = new THREE.Group(); group.name = 'roof_moving';
-  const panels = [];
+  const pivots = [];
+  const NZ = 80, NA = 40;
   for (const s of [-1, 1]) {
-    // 격자 + 가장자리 치마(두께)용 한 줄씩 더
-    const base = [], drop = [];
+    const pivot = new THREE.Group(); pivot.position.set(0, YC, 0); group.add(pivot);
+    const lift = LIFT + (s > 0 ? .25 : 0);
+    const pos = [], uv = [];
+    const W = NA + 3, H = NZ + 3;
     for (let i = -1; i <= NZ + 1; i++) {
-      const ii = Math.min(Math.max(i, 0), NZ);
-      const z = (-RB + 2 * RB * ii / NZ) * .998;
-      for (let j = -1; j <= NX + 1; j++) {
-        const jj = Math.min(Math.max(j, 0), NX);
-        const x0 = -1 + (xe(z) + 1) * jj / NX;
-        base.push([x0, z]);
-        drop.push(i < 0 || i > NZ || j < 0 || j > NX ? SKIRT : 0);
+      const ii = Math.min(Math.max(i, 0), NZ), z = (-RB + 2 * RB * ii / NZ) * .998;
+      const R = Rc(z) + lift, p1 = Math.max(phiOut(z), 0), p0 = -.5 / R;
+      for (let j = -1; j <= NA + 1; j++) {
+        const jj = Math.min(Math.max(j, 0), NA), ph = p0 + (Math.max(p1, p0) - p0) * jj / NA;
+        const r = R - ((i < 0 || i > NZ || j < 0 || j > NA) ? SKIRT : 0);
+        pos.push(s * r * Math.sin(ph), r * Math.cos(ph), z);
+        uv.push(R * ph / 9, z / 9);
       }
     }
-    const W = NX + 3, H = NZ + 3;
-    const pos = new Float32Array(base.length * 3), uv = new Float32Array(base.length * 2), idx = [];
-    base.forEach(([x0, z], k) => { uv[2 * k] = s * x0 / 9; uv[2 * k + 1] = z / 9; });
-    const geo = new THREE.BufferGeometry();
-    geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
-    geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
     const top = [], skirt = [];
     for (let i = 0; i < H - 1; i++) for (let j = 0; j < W - 1; j++) {
       const a = i * W + j, b = a + 1, c = a + W, d = c + 1;
       const edge = i === 0 || j === 0 || i === H - 2 || j === W - 2;
       (edge ? skirt : top).push(...(s > 0 ? [a, c, b, b, c, d] : [a, b, c, b, d, c]));
     }
-    geo.setIndex([...top, ...skirt]);
-    geo.addGroup(0, top.length, 0); geo.addGroup(top.length, skirt.length, 1);
-    const mesh = new THREE.Mesh(geo, [roofMat, steelMat]);
-    mesh.frustumCulled = false;
-    group.add(mesh);
-    panels.push({ s, base, drop, geo });
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+    geo.setIndex([...top, ...skirt]); geo.addGroup(0, top.length, 0); geo.addGroup(top.length, skirt.length, 1);
+    geo.computeVertexNormals();
+    pivot.add(new THREE.Mesh(geo, [mat, steelMat]));
+    pivots.push({ s, pivot });
   }
-  // 두 장이 맞닿는 가운데 이음 보 (닫혔을 때만 보이게 각 장 끝에 달림)
   let f = 0;
-  const update = () => {
-    for (const { s, base, drop, geo } of panels) {
-      const p = geo.attributes.position.array;
-      base.forEach(([x0, z], k) => {
-        const x = s * (x0 + f * TRAVEL);
-        p[3 * k] = x; p[3 * k + 1] = roofY(x, z) + LIFT - drop[k]; p[3 * k + 2] = z;
-      });
-      geo.attributes.position.needsUpdate = true;
-      geo.computeVertexNormals(); geo.computeBoundingSphere();
-    }
-  };
-  update();
+  const apply = () => { for (const { s, pivot } of pivots) pivot.rotation.z = -s * TH * f; };
   const OPEN_MS = 5000, HOLD_MS = 3000, CYCLE = 2 * (OPEN_MS + HOLD_MS);
   const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
-  let auto = true, start = null, frozenAt = 0;
   const cycleF = ph => ph < OPEN_MS ? ease(ph / OPEN_MS) : ph < OPEN_MS + HOLD_MS ? 1
     : ph < 2 * OPEN_MS + HOLD_MS ? 1 - ease((ph - OPEN_MS - HOLD_MS) / OPEN_MS) : 0;
+  let auto = true, start = null, frozenAt = 0;
   return {
     group,
     get auto() { return auto; },
     toggleAuto(now) {
-      if (auto) { auto = false; frozenAt = (now - start) % CYCLE; }
-      else { auto = true; start = now - frozenAt; }
+      if (auto) { auto = false; frozenAt = (now - start) % CYCLE; } else { auto = true; start = now - frozenAt; }
     },
     tick(now) {
       if (start === null) start = now;
       if (!auto) return false;
-      const nf = cycleF((now - start) % CYCLE);
-      if (Math.abs(nf - f) < 1e-4) return false;
-      f = nf; update(); return true;
+      f = cycleF((now - start) % CYCLE); apply(); return true;
     },
   };
 }
