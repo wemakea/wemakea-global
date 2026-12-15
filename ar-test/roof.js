@@ -1,8 +1,18 @@
 // 움직이는 지붕 두 장 (좌우로 갈라지며 열림). Blender 고정 지붕과 같은 식을 씀. 좌표 m, 앞쪽 +z.
 export function buildRoof(THREE, roofMat, steelMat, P = {}) {
+  {
+    const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    const gr = x.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#8fc4f2'); gr.addColorStop(1, '#4f8fd6');
+    x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 0, 128, 256);
+    x.strokeStyle = '#eef3f8'; x.lineWidth = 10; x.strokeRect(0, 0, 256, 256);
+    x.lineWidth = 4; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 256); x.stroke();
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
+    roofMat = new THREE.MeshStandardMaterial({ map: t, metalness: .35, roughness: .12, transparent: true, opacity: .88, side: THREE.DoubleSide });
+  }
   const A = P.A ?? 125, B = P.B ?? 108, RIM = P.RIM ?? .915, WALL = P.WALL ?? 48, RISE = P.RISE ?? 46;
   const RA = A * RIM, RB = B * RIM, OX = (P.OX ?? .40) * RA, OZ = (P.OZ ?? .55) * RB, OP = P.OP ?? 4;
-  const LIP = 3, LIFT = 1.8, SKIRT = 2.2, TRAVEL = OX + 5;
+  const LIP = 3, LIFT = 3.2, SKIRT = 3.4, TRAVEL = OX + 5;
   const roofY = (x, z) => WALL + RISE * Math.sqrt(Math.max(0, 1 - (x / RA) ** 2 - (z / RB) ** 2));
   const EX = OX + LIP, EZ = OZ + LIP;
   const xe = z => EX * Math.pow(Math.max(0, 1 - (z / EZ) ** 2), 1 / OP);
@@ -24,7 +34,7 @@ export function buildRoof(THREE, roofMat, steelMat, P = {}) {
     }
     const W = NX + 3, H = NZ + 3;
     const pos = new Float32Array(base.length * 3), uv = new Float32Array(base.length * 2), idx = [];
-    base.forEach(([x0, z], k) => { uv[2 * k] = s * x0 / 7; uv[2 * k + 1] = z / 7; });
+    base.forEach(([x0, z], k) => { uv[2 * k] = s * x0 / 9; uv[2 * k + 1] = z / 9; });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
     geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
@@ -55,18 +65,24 @@ export function buildRoof(THREE, roofMat, steelMat, P = {}) {
     }
   };
   update();
-  let target = 0, from = 0, t0 = 0, dur = 6000;
+  const OPEN_MS = 4000, HOLD_MS = 3000, CYCLE = 2 * (OPEN_MS + HOLD_MS);
   const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+  let auto = true, start = null, frozenAt = 0;
+  const cycleF = ph => ph < OPEN_MS ? ease(ph / OPEN_MS) : ph < OPEN_MS + HOLD_MS ? 1
+    : ph < 2 * OPEN_MS + HOLD_MS ? 1 - ease((ph - OPEN_MS - HOLD_MS) / OPEN_MS) : 0;
   return {
     group,
-    get open() { return target === 1; },
-    toggle(now) { from = f; target = target ? 0 : 1; t0 = now; },
+    get auto() { return auto; },
+    toggleAuto(now) {
+      if (auto) { auto = false; frozenAt = (now - start) % CYCLE; }
+      else { auto = true; start = now - frozenAt; }
+    },
     tick(now) {
-      if (f === target) return false;
-      const k = Math.min(1, (now - t0) / dur);
-      f = from + (target - from) * ease(k);
-      if (k >= 1) f = target;
-      update(); return true;
+      if (start === null) start = now;
+      if (!auto) return false;
+      const nf = cycleF((now - start) % CYCLE);
+      if (Math.abs(nf - f) < 1e-4) return false;
+      f = nf; update(); return true;
     },
   };
 }

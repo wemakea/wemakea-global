@@ -43,7 +43,7 @@ button.on{background:#b8f5d0;color:#111}
     <button class="alt" data-a="far" id="bFar">멀리 5m</button>
   </div>
   <div class="row" id="roofRow" style="display:none">
-    <button id="roofBtn" class="alt">지붕 열기</button>
+    <button id="roofBtn" class="alt">지붕 개폐 반복 멈추기</button>
   </div>
   <div class="row">
     <button id="start">AR 시작</button>
@@ -61,7 +61,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { applyDomeMaterials } from './materials.js?v=10';
 import { buildInterior } from './interior.js?v=10';
-import { buildRoof } from './roof.js?v=10';
+import { buildRoof } from './roof.js?v=11';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
@@ -221,8 +221,8 @@ $('start').onclick = startAR;
 $('roofBtn').addEventListener('click', e => {
   e.stopPropagation();
   if (!roofMov) return;
-  roofMov.toggle(performance.now());
-  $('roofBtn').textContent = roofMov.open ? '지붕 닫기' : '지붕 열기';
+  roofMov.toggleAuto(performance.now());
+  $('roofBtn').textContent = roofMov.auto ? '지붕 개폐 반복 멈추기' : '지붕 개폐 반복 시작';
 });
 const setMode = m => { mode = m; [['small','mSmall'],['mid','mMid'],['real','mReal']].forEach(([k,id]) => $(id).className = k === m ? 'on' : 'alt'); };
 $('mSmall').onclick = () => setMode('small');
