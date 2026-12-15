@@ -16,16 +16,19 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     x.fillStyle = '#3a3f46'; for (let i = 0; i < 8; i++) x.fillRect(i * w / 8, 0, 4, h);
   });
   const roofTex = canvasTex(256, 256, (x, w, h) => {
-    x.fillStyle = '#ccd3db'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = 'rgba(60,72,90,.5)'; x.lineWidth = 3;
-    x.beginPath(); x.moveTo(0, 0); x.lineTo(w, h); x.moveTo(w, 0); x.lineTo(0, h); x.stroke();
+    x.fillStyle = '#d4dbe3'; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.25)'; x.fillRect(0, 0, w / 2, h / 2); x.fillRect(w / 2, h / 2, w / 2, h / 2);
+    x.strokeStyle = 'rgba(70,82,98,.55)'; x.lineWidth = 3; x.strokeRect(0, 0, w, h);
+    x.beginPath(); x.moveTo(w / 2, 0); x.lineTo(w / 2, h); x.moveTo(0, h / 2); x.lineTo(w, h / 2); x.stroke();
   });
-  const crowdTex = canvasTex(512, 512, (x, w, h) => {
-    x.fillStyle = '#2a2230'; x.fillRect(0, 0, w, h);
-    const cs = ['#e9b9c8', '#c98aa8', '#efe2e8', '#9d7cbc', '#6e5f86', '#f6dcc0', '#3c3346'];
-    for (let i = 0; i < 26000; i++) { x.fillStyle = cs[i % 7]; x.globalAlpha = .5 + (i % 5) / 10; x.fillRect(Math.random() * w, Math.random() * h, 2, 2); }
-    x.globalAlpha = 1;
-  }, 4, 6);
+  const innerTex = canvasTex(256, 256, (x, w, h) => {
+    x.fillStyle = '#3a2c22'; x.fillRect(0, 0, w, h);
+    for (let i = 0; i < 4; i++) { const gr = x.createLinearGradient(0, i * h / 4, 0, (i + 1) * h / 4); gr.addColorStop(0, '#ffe2b0'); gr.addColorStop(.25, '#c8965e'); gr.addColorStop(1, '#4a3626'); x.fillStyle = gr; x.fillRect(4, i * h / 4 + 6, w - 8, h / 4 - 10); }
+    x.fillStyle = 'rgba(40,30,30,.7)'; for (let i = 0; i < 40; i++) x.fillRect(Math.random() * w, Math.floor(Math.random() * 4) * h / 4 + h / 4 - 22, 4, 14);
+  });
+  const crowdTex = new THREE.TextureLoader().load(new URL('./crowd.jpg?v=8', import.meta.url).href);
+  crowdTex.colorSpace = THREE.SRGBColorSpace; crowdTex.wrapS = crowdTex.wrapT = THREE.MirroredRepeatWrapping; crowdTex.flipY = false;
+  crowdTex.repeat.set(1.6, 1.6);
   const M = {
     plaza: new THREE.MeshStandardMaterial({ color: 0x9c998f, roughness: .95 }),
     roofin: new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: .8, side: THREE.DoubleSide }),
@@ -35,8 +38,14 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     lattice: new THREE.MeshStandardMaterial({ color: 0xf4f6f8, metalness: .3, roughness: .35, emissive: 0x444a50 }),
     roof: new THREE.MeshStandardMaterial({ map: roofTex, color: 0xc4d0dc, metalness: .55, roughness: .36, side: THREE.DoubleSide }),
     archglass: new THREE.MeshStandardMaterial({ color: 0x5c6f86, metalness: .5, roughness: .1, transparent: true, opacity: .55, side: THREE.DoubleSide }),
-    crowd: new THREE.MeshLambertMaterial({ map: crowdTex, emissive: 0x2a1c34, side: THREE.DoubleSide }),
+    crowd: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8, side: THREE.DoubleSide }),
+    floor: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8 }),
     poster: new THREE.MeshBasicMaterial({ map: posterTex, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({ color: 0x9cc4ec, metalness: .9, roughness: .05, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xf2f5f8, metalness: .6, roughness: .28, emissive: 0x3a3f46 }),
+    canopy: new THREE.MeshStandardMaterial({ color: 0xf2f4f6, metalness: .3, roughness: .4, emissive: 0x332a1a }),
+    slab: new THREE.MeshStandardMaterial({ color: 0xe9dcc6, emissive: 0xffbf73, emissiveIntensity: .45, roughness: .6 }),
+    innerwall: new THREE.MeshStandardMaterial({ map: innerTex, emissive: 0xffffff, emissiveMap: innerTex, emissiveIntensity: .55, roughness: .7 }),
     tree: new THREE.MeshStandardMaterial({ color: 0x5c9440, roughness: .9, flatShading: true }),
     trunk: new THREE.MeshStandardMaterial({ color: 0x6b5440 }),
   };

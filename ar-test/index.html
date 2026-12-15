@@ -56,13 +56,14 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=4';
+import { applyDomeMaterials } from './materials.js?v=8';
+import { buildInterior } from './interior.js?v=8';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
 const CFG = {
   W: 250,            // 돔 가로 (m, 가정)
-  D: 208,            // 돔 세로 (m, 가정) — 높이는 포스터 비율로 약 108m
+  D: 216,            // 돔 세로 (m, 가정) — 높이 약 90m (시안 이미지 비율)
   dist: +(Q.get('d') ?? 150),   // 기준점 → 돔 중심 거리 (m)
   ang: +(Q.get('a') ?? 0),      // 조준 방향 대비 돔 방향 (°, 오른쪽 +)
 };
@@ -99,11 +100,13 @@ function contactShadow() {
   gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(.75, 'rgba(0,0,0,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.scale.set(165, 140, 1); m.position.y = .05; m.renderOrder = -1;
+  m.rotation.x = -Math.PI / 2; m.scale.set(170, 152, 1); m.position.y = .05; m.renderOrder = -1;
   return m;
 }
 const dome = new THREE.Group();
 let domeReady = false;
+const inside = buildInterior(THREE, { A: 108, B: 125, FRONTH: 1, stageZ: -26, TIERS: [[.28, .45, 1.0, 15, 10], [.48, .62, 18, 34, 10], [.65, .77, 37, 52, 9]] });
+inside.group.rotation.y = Math.PI / 2; // 무대를 긴 축(-x) 끝으로
 
 // ===== 미리보기 (AR 들어가기 전) =====
 const preview = new THREE.Group();
@@ -111,9 +114,9 @@ preview.add(dome);
 const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 64), new THREE.MeshStandardMaterial({ color: 0x23303a }));
 ground.rotation.x = -Math.PI / 2; preview.add(ground);
 scene.add(preview);
-camera.position.set(40, 120, 360);
+camera.position.set(-120, 90, 380);
 const orbit = new OrbitControls(camera, renderer.domElement);
-orbit.target.set(0, 45, 0); orbit.autoRotate = true; orbit.autoRotateSpeed = .4; orbit.update();
+orbit.target.set(0, 40, 0); orbit.autoRotate = true; orbit.autoRotateSpeed = .4; orbit.update();
 
 // ===== AR =====
 const anchorG = new THREE.Group(); // 터치 순간의 기준 좌표계
@@ -121,13 +124,11 @@ anchorG.visible = false;
 const placed = new THREE.Group();
 anchorG.add(placed);
 {
-  const posterTex = new THREE.TextureLoader().load('poster.jpg?v=4');
-  posterTex.flipY = false; posterTex.colorSpace = THREE.SRGBColorSpace;
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=4', g => {
-    applyDomeMaterials(THREE, g.scene, posterTex);
-    dome.add(g.scene, contactShadow());
+  loader.load('dome.glb?v=8', g => {
+    applyDomeMaterials(THREE, g.scene, null);
+    dome.add(g.scene, inside.group, contactShadow());
     placed.add(dome.clone());
     domeReady = true;
     msg('돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.');
@@ -161,6 +162,7 @@ function layout() {
     placed.position.set(0, 0, -d); // 앞쪽(-Z)으로 d m
   }
   anchorG.visible = true;
+  inside.setScale(placed.scale.x);
   const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · 거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°`;
   msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
@@ -228,7 +230,9 @@ document.querySelectorAll('#adj button').forEach(btn => btn.addEventListener('cl
 // 조정 버튼 터치가 AR 'select'로 같이 잡히지 않도록
 $('ui').addEventListener('beforexrselect', e => e.preventDefault());
 
+let frameN = 0;
 renderer.setAnimationLoop((t, frame) => {
+  if (domeReady && (frameN++ % 3 === 0)) inside.update(t);
   if (frame && hitSource) {
     const ref = renderer.xr.getReferenceSpace();
     const res = frame.getHitTestResults(hitSource);
