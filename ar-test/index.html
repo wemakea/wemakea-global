@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>북항 돔 아레나 AR 테스트</title>
+<meta name="robots" content="noindex,nofollow">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#0d1117;color:#fff;font:16px/1.5 system-ui,-apple-system,"Noto Sans KR",sans-serif;overflow:hidden}
+#view{position:fixed;inset:0}
+#ui{position:fixed;left:0;right:0;bottom:0;padding:14px 14px calc(14px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;pointer-events:none}
+#ui>*{pointer-events:auto}
+#msg{background:rgba(0,0,0,.65);border-radius:12px;padding:12px 14px;font-size:15px}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+button{flex:1;min-height:48px;border:0;border-radius:10px;font:600 15px system-ui,sans-serif;background:#fff;color:#111;padding:0 12px}
+button.alt{background:rgba(255,255,255,.18);color:#fff}
+button.on{background:#b8f5d0;color:#111}
+#adj{display:none}
+#cross{position:fixed;left:50%;top:42%;width:44px;height:44px;margin:-22px 0 0 -22px;display:none;pointer-events:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#b8f5d0}
+#cross:before{left:21px;top:0;width:2px;height:44px}
+#cross:after{top:21px;left:0;height:2px;width:44px}
+#info{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;font-size:13px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
+</style>
+</head>
+<body>
+<div id="view"></div>
+<div id="info">북항 돔 아레나 AR 테스트 · 위메이커</div>
+<div id="cross"></div>
+<div id="ui">
+  <div id="msg">돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.</div>
+  <div class="row" id="modes">
+    <button id="mSmall" class="alt">책상 위</button>
+    <button id="mMid" class="alt">교차로 (20m)</button>
+    <button id="mReal" class="on">실제 크기</button>
+  </div>
+  <div class="row" id="adj">
+    <button class="alt" data-a="rotL">◀ 1°</button>
+    <button class="alt" data-a="rotR">1° ▶</button>
+    <button class="alt" data-a="near" id="bNear">가깝게 5m</button>
+    <button class="alt" data-a="far" id="bFar">멀리 5m</button>
+  </div>
+  <div class="row">
+    <button id="start">AR 시작</button>
+  </div>
+</div>
+
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
+const Q = new URLSearchParams(location.search);
+const CFG = {
+  W: 250,            // 돔 가로 (m)
+  D: 200,            // 돔 세로 (m)
+  wallH: 22,         // 외벽 높이 (m)
+  roofH: 45,         // 지붕 높이 (외벽 위, m)
+  dist: +(Q.get('d') ?? 150),   // 기준점 → 돔 중심 거리 (m)
+  ang: +(Q.get('a') ?? 0),      // 조준 방향 대비 돔 방향 (°, 오른쪽 +)
+};
+const KEY = 'domeAR-adj';
+let adj = { rot: 0, dist: 0, midDist: 0 };
+try { adj = Object.assign(adj, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+const saveAdj = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
+
+let mode = 'real';
+const $ = id => document.getElementById(id);
+const msg = t => { $('msg').textContent = t; };
+
+// ===== 렌더러, 장면 =====
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.setSize(innerWidth, innerHeight);
+renderer.xr.enabled = true;
+$('view').appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 4000);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.3));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(200, 300, 150);
+scene.add(sun);
+
+// ===== 돔 모델 (중심 원점, 바닥 y=0, 단위 m) =====
+function buildDome() {
+  const g = new THREE.Group();
+  const a = CFG.W / 2, b = CFG.D / 2, H = CFG.wallH, R = CFG.roofH;
+  const ell = (t, s = 1) => [Math.cos(t) * a * s, Math.sin(t) * b * s];
+
+  // 외벽 (어두운 유리)
+  const wall = new THREE.Mesh(
+    new THREE.CylinderGeometry(1, 1, H, 96, 1, true),
+    new THREE.MeshStandardMaterial({ color: 0x2b3648, metalness: .6, roughness: .35, side: THREE.DoubleSide })
+  );
+  wall.scale.set(a, 1, b); wall.position.y = H / 2; g.add(wall);
+
+  // 외벽 마름모 격자 (흰 선)
+  const pts = [], N = 72, steps = 6;
+  for (let k = 0; k < N; k++) {
+    for (const dir of [1, -1]) {
+      const t0 = k / N * Math.PI * 2, dt = dir * (Math.PI * 2 / N) * 2;
+      for (let i = 0; i < steps; i++) {
+        const u0 = i / steps, u1 = (i + 1) / steps;
+        const [x0, z0] = ell(t0 + dt * u0), [x1, z1] = ell(t0 + dt * u1);
+        pts.push(x0 * 1.002, H * u0, z0 * 1.002, x1 * 1.002, H * u1, z1 * 1.002);
+      }
+    }
+  }
+  const lg = new THREE.BufferGeometry();
+  lg.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+  g.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({ color: 0xe8eef5 })));
+
+  // 은색 지붕 (가운데 타원형 개구부)
+  const open = 0.32; // 개구부 크기 (위도 비율)
+  const roof = new THREE.Mesh(
+    new THREE.SphereGeometry(1, 96, 32, 0, Math.PI * 2, open, Math.PI / 2 - open),
+    new THREE.MeshStandardMaterial({ color: 0xd9dee5, metalness: .85, roughness: .28, side: THREE.DoubleSide })
+  );
+  roof.scale.set(a, R, b); roof.position.y = H; g.add(roof);
+
+  // 지붕 격자선
+  const rp = [];
+  for (let j = 0; j <= 8; j++) {
+    const phi = open + (Math.PI / 2 - open) * j / 8;
+    for (let i = 0; i < 96; i++) {
+      const t0 = i / 96 * Math.PI * 2, t1 = (i + 1) / 96 * Math.PI * 2;
+      const r = Math.sin(phi), y = H + Math.cos(phi) * R;
+      rp.push(Math.cos(t0) * a * r * 1.003, y, Math.sin(t0) * b * r * 1.003, Math.cos(t1) * a * r * 1.003, y, Math.sin(t1) * b * r * 1.003);
+    }
+  }
+  for (let i = 0; i < 48; i++) {
+    const t = i / 48 * Math.PI * 2;
+    for (let j = 0; j < 8; j++) {
+      const p0 = open + (Math.PI / 2 - open) * j / 8, p1 = open + (Math.PI / 2 - open) * (j + 1) / 8;
+      rp.push(Math.cos(t) * a * Math.sin(p0) * 1.003, H + Math.cos(p0) * R, Math.sin(t) * b * Math.sin(p0) * 1.003,
+              Math.cos(t) * a * Math.sin(p1) * 1.003, H + Math.cos(p1) * R, Math.sin(t) * b * Math.sin(p1) * 1.003);
+    }
+  }
+  const rg = new THREE.BufferGeometry();
+  rg.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+  g.add(new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0x9aa6b4 })));
+
+  // 개구부 안쪽 (관중석 느낌, 어두운 면)
+  const inner = new THREE.Mesh(
+    new THREE.CircleGeometry(1, 64),
+    new THREE.MeshStandardMaterial({ color: 0x3a2f45, roughness: .9 })
+  );
+  inner.rotation.x = -Math.PI / 2;
+  inner.scale.set(a * Math.sin(open) * 0.98, b * Math.sin(open) * 0.98, 1);
+  inner.position.y = H + Math.cos(open) * R - 6;
+  g.add(inner);
+  return g;
+}
+const dome = buildDome();
+
+// ===== 미리보기 (AR 들어가기 전) =====
+const preview = new THREE.Group();
+preview.add(dome.clone());
+const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshStandardMaterial({ color: 0x23303a }));
+ground.rotation.x = -Math.PI / 2; preview.add(ground);
+scene.add(preview);
+camera.position.set(330, 190, 400);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.target.set(0, 30, 0); orbit.autoRotate = true; orbit.autoRotateSpeed = .6; orbit.update();
+
+// ===== AR =====
+const anchorG = new THREE.Group(); // 터치 순간의 기준 좌표계
+anchorG.visible = false;
+const placed = dome.clone();
+anchorG.add(placed);
+scene.add(anchorG);
+let tapCam = null; // {pos, yaw, groundY}
+
+const reticle = new THREE.Mesh(
+  new THREE.RingGeometry(0.08, 0.11, 32).rotateX(-Math.PI / 2),
+  new THREE.MeshBasicMaterial({ color: 0xb8f5d0 })
+);
+reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+
+let hitSource = null, groundY = null;
+
+function layout() {
+  if (!tapCam) return;
+  if (mode === 'small') {
+    placed.scale.setScalar(1 / 250); // 지름 약 1m
+    anchorG.position.set(tapCam.hit.x, tapCam.hit.y, tapCam.hit.z);
+    anchorG.rotation.set(0, tapCam.yaw, 0);
+    placed.position.set(0, 0, 0);
+  } else {
+    const mid = mode === 'mid';
+    placed.scale.setScalar(mid ? 0.08 : 1); // 교차로 모드: 가로 20m
+    const yaw = tapCam.yaw - THREE.MathUtils.degToRad((mid ? 0 : CFG.ang) + adj.rot);
+    const d = mid ? 15 + adj.midDist : CFG.dist + adj.dist;
+    anchorG.position.set(tapCam.pos.x, tapCam.groundY, tapCam.pos.z);
+    anchorG.rotation.set(0, yaw, 0);
+    placed.position.set(0, 0, -d); // 앞쪽(-Z)으로 d m
+  }
+  anchorG.visible = true;
+  const extra = mode === 'small' ? '' : ` · 거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°`;
+  msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
+}
+
+function onSelect() {
+  const xrCam = renderer.xr.getCamera();
+  const pos = new THREE.Vector3(); xrCam.getWorldPosition(pos);
+  const dir = new THREE.Vector3(); xrCam.getWorldDirection(dir);
+  const yaw = Math.atan2(-dir.x, -dir.z);
+  const hit = reticle.visible ? new THREE.Vector3().setFromMatrixPosition(reticle.matrix) : pos.clone().add(dir.multiplyScalar(1.5));
+  const gy = reticle.visible ? hit.y : (groundY ?? pos.y - 1.5);
+  tapCam = { pos, yaw, groundY: gy, hit };
+  layout();
+}
+
+async function startAR() {
+  if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-ar').catch(() => false))) {
+    msg('이 기기나 브라우저는 AR을 지원하지 않습니다. 갤럭시 크롬에서 열고, "Google Play 서비스 AR"이 설치돼 있는지 확인하세요.');
+    return;
+  }
+  let session;
+  try {
+    session = await navigator.xr.requestSession('immersive-ar', {
+      requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: document.body }
+    });
+  } catch (e) { msg('AR을 시작하지 못했습니다: ' + e.message); return; }
+  preview.visible = false; orbit.enabled = false; orbit.autoRotate = false;
+  renderer.xr.setReferenceSpaceType('local');
+  await renderer.xr.setSession(session);
+  $('modes').style.display = 'none'; $('start').parentElement.style.display = 'none';
+  if (mode !== 'small') { $('adj').style.display = 'flex'; $('cross').style.display = 'block'; }
+  if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
+  msg(mode === 'real'
+    ? '기준점에 서서 바닥을 비춰 초록 원이 보이면, 십자선을 조준 대상에 맞추고 화면을 누르세요.'
+    : mode === 'mid'
+    ? '인도에 서서 바닥을 비춰 초록 원이 보이면, 십자선을 교차로 한가운데에 맞추고 누르세요. 돔이 15m 앞에 섭니다. 횡단보도를 건널 때는 화면 대신 길을 보세요.'
+    : '책상이나 바닥을 비춰 초록 원이 보이면 화면을 누르세요.');
+  const vs = await session.requestReferenceSpace('viewer');
+  hitSource = await session.requestHitTestSource({ space: vs });
+  session.addEventListener('select', onSelect);
+  session.addEventListener('end', () => location.reload());
+}
+
+$('start').onclick = startAR;
+const setMode = m => { mode = m; [['small','mSmall'],['mid','mMid'],['real','mReal']].forEach(([k,id]) => $(id).className = k === m ? 'on' : 'alt'); };
+$('mSmall').onclick = () => setMode('small');
+$('mMid').onclick = () => setMode('mid');
+$('mReal').onclick = () => setMode('real');
+document.querySelectorAll('#adj button').forEach(btn => btn.addEventListener('click', e => {
+  e.stopPropagation();
+  const k = btn.dataset.a;
+  if (k === 'rotL') adj.rot -= 1; if (k === 'rotR') adj.rot += 1;
+  if (mode === 'mid') { if (k === 'near') adj.midDist -= 1; if (k === 'far') adj.midDist += 1; }
+  else { if (k === 'near') adj.dist -= 5; if (k === 'far') adj.dist += 5; }
+  saveAdj(); layout();
+}));
+// 조정 버튼 터치가 AR 'select'로 같이 잡히지 않도록
+$('ui').addEventListener('beforexrselect', e => e.preventDefault());
+
+renderer.setAnimationLoop((t, frame) => {
+  if (frame && hitSource) {
+    const ref = renderer.xr.getReferenceSpace();
+    const res = frame.getHitTestResults(hitSource);
+    if (res.length) {
+      const p = res[0].getPose(ref);
+      reticle.visible = true; reticle.matrix.fromArray(p.transform.matrix);
+      groundY = p.transform.position.y;
+    } else reticle.visible = false;
+  }
+  if (!renderer.xr.isPresenting) orbit.update();
+  renderer.render(scene, camera);
+});
+addEventListener('resize', () => {
+  camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight);
+});
+</script>
+</body>
+</html>
