@@ -54,12 +54,15 @@ button.on{background:#b8f5d0;color:#111}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { applyDomeMaterials } from './materials.js?v=4';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
 const CFG = {
-  W: 250,            // 돔 가로 (m)
-  D: 200,            // 돔 세로 (m)
+  W: 250,            // 돔 가로 (m, 가정)
+  D: 208,            // 돔 세로 (m, 가정) — 높이는 포스터 비율로 약 108m
   dist: +(Q.get('d') ?? 150),   // 기준점 → 돔 중심 거리 (m)
   ang: +(Q.get('a') ?? 0),      // 조준 방향 대비 돔 방향 (°, 오른쪽 +)
 };
@@ -89,200 +92,47 @@ const sun = new THREE.DirectionalLight(0xfff4e6, 1.8);
 sun.position.set(200, 300, 150);
 scene.add(sun);
 
-// ===== 돔 모델 (중심 원점, 바닥 y=0, 단위 m) =====
-function canvasTex(w, h, draw, rx = 1) {
-  const c = document.createElement('canvas'); c.width = w; c.height = h;
-  draw(c.getContext('2d'), w, h);
-  const t = new THREE.CanvasTexture(c);
-  t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; t.repeat.x = rx;
-  t.anisotropy = 8;
-  return t;
+// ===== 돔 모델: Blender로 만든 GLB (부산시 포스터 형태, 중심 원점, 바닥 y=0, 단위 m, 앞쪽 +z) =====
+function contactShadow() {
+  const c = document.createElement('canvas'); c.width = c.height = 256;
+  const x = c.getContext('2d'), gr = x.createRadialGradient(128, 128, 50, 128, 128, 128);
+  gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(.75, 'rgba(0,0,0,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+  x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
+  m.rotation.x = -Math.PI / 2; m.scale.set(165, 140, 1); m.position.y = .05; m.renderOrder = -1;
+  return m;
 }
-function buildDome() {
-  // 부산시 포스터 형태: 유리 로비 + 마름모 격자 도넛 띠 + 은색 지붕(앞뒤로 길게 열린 개폐부)
-  const g = new THREE.Group();
-  const a = CFG.W / 2, b = CFG.D / 2;
-  const BASE = 12, BAND = 36, RISE = 40;          // 로비 위 / 띠 위 / 지붕 솟음 (m)
-  const RIM = .955, A = a * RIM, B = b * RIM;     // 지붕 시작 테두리
-  const OW = A * .40, OD = B * .84;               // 개폐부 (가로, 세로 반지름)
-  const roofY = (x, z) => BAND + RISE * Math.sqrt(Math.max(0, 1 - (x / A) ** 2 - (z / B) ** 2));
-  const white = new THREE.MeshStandardMaterial({ color: 0xf4f6f8, metalness: .35, roughness: .35 });
-
-  // 광장 + 접지 그림자
-  const stone = new THREE.MeshStandardMaterial({ color: 0xa9a59c, roughness: .9 });
-  const plaza = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 0.6, 96), stone);
-  plaza.scale.set(a * 1.16, 1, b * 1.18); plaza.position.y = .3; g.add(plaza);
-  const shTex = canvasTex(256, 256, (x, w, h) => {
-    const gr = x.createRadialGradient(w / 2, h / 2, w * .2, w / 2, h / 2, w / 2);
-    gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(.75, 'rgba(0,0,0,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    x.fillStyle = gr; x.fillRect(0, 0, w, h);
-  });
-  const shadow = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: shTex, transparent: true, depthWrite: false }));
-  shadow.rotation.x = -Math.PI / 2; shadow.scale.set(a * 1.45, b * 1.5, 1); shadow.position.y = .05; shadow.renderOrder = -1; g.add(shadow);
-
-  // 2층 유리 로비 (따뜻한 실내등, 세로 멀리언)
-  const lobTex = canvasTex(512, 128, (x, w, h) => {
-    for (const [y0, y1] of [[0, h / 2], [h / 2, h]]) {
-      const gr = x.createLinearGradient(0, y0, 0, y1);
-      gr.addColorStop(0, '#f3d9a8'); gr.addColorStop(.5, '#b89466'); gr.addColorStop(1, '#4a4038');
-      x.fillStyle = gr; x.fillRect(0, y0, w, y1 - y0);
-    }
-    x.fillStyle = '#e8ebee';
-    for (let i = 0; i < 12; i++) x.fillRect(i * w / 12, 0, 4, h);
-    x.fillRect(0, h / 2 - 4, w, 8); x.fillRect(0, 0, w, 5);
-  }, 48);
-  const lobby = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, BASE - .6, 160, 1, true),
-    new THREE.MeshStandardMaterial({ map: lobTex, metalness: .2, roughness: .2, emissive: 0x2a1c0c, side: THREE.DoubleSide }));
-  lobby.scale.set(a * .92, 1, b * .92); lobby.position.y = .6 + (BASE - .6) / 2; g.add(lobby);
-
-  // 2층 높이 보행 데크 (흰 테두리, 기둥)
-  const deck = new THREE.Mesh(new THREE.RingGeometry(.92, 1.03, 160, 1), new THREE.MeshStandardMaterial({ color: 0xdedbd4, roughness: .8, side: THREE.DoubleSide }));
-  deck.rotation.x = -Math.PI / 2; deck.scale.set(a, b, 1); deck.position.y = 6; g.add(deck);
-  const edge = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 1.2, 160, 1, true), white);
-  edge.material = white; edge.scale.set(a * 1.03, 1, b * 1.03); edge.position.y = 6.2; g.add(edge);
-  for (let i = 0; i < 48; i++) {
-    const t = i / 48 * Math.PI * 2;
-    const col = new THREE.Mesh(new THREE.CylinderGeometry(.45, .45, 6, 8), white);
-    col.position.set(Math.cos(t) * a * 1.01, 3, Math.sin(t) * b * 1.01); g.add(col);
-  }
-
-  // 마름모 격자 도넛 띠 (불룩한 단면)
-  const bandProf = [];
-  for (let i = 0; i <= 24; i++) {
-    const u = i / 24, y = BASE + (BAND - BASE) * u;
-    bandProf.push(new THREE.Vector2(RIM + .065 * Math.sin(Math.PI * u) - .04 * (1 - u), y));
-  }
-  const latTex = canvasTex(1024, 384, (x, w, h) => {
-    const gr = x.createLinearGradient(0, 0, 0, h);
-    gr.addColorStop(0, '#4b5a6e'); gr.addColorStop(.5, '#26303d'); gr.addColorStop(1, '#3a4656');
-    x.fillStyle = gr; x.fillRect(0, 0, w, h);
-    const nx = 8, ny = 3, dw = w / nx, dh = h / ny;
-    x.strokeStyle = '#eef2f6'; x.lineWidth = 4;
-    for (let k = -ny * 2; k <= nx * 2 + ny * 2; k++) {
-      x.beginPath(); x.moveTo(k * dw / 2, 0); x.lineTo(k * dw / 2 + dw / 2 * ny * 2, h); x.stroke();
-      x.beginPath(); x.moveTo(k * dw / 2, h); x.lineTo(k * dw / 2 + dw / 2 * ny * 2, 0); x.stroke();
-    }
-  }, 18);
-  const band = new THREE.Mesh(new THREE.LatheGeometry(bandProf, 192),
-    new THREE.MeshStandardMaterial({ map: latTex, metalness: .55, roughness: .28, side: THREE.DoubleSide }));
-  band.scale.set(a, 1, b); g.add(band);
-  const ring = new THREE.Mesh(new THREE.TorusGeometry(1, .005, 6, 192), white);
-  ring.rotation.x = Math.PI / 2; ring.scale.set(A, B, 160); ring.position.y = BAND; g.add(ring);
-
-  // 은색 지붕: 개폐부 가장자리 → 바깥 테두리로 이어지는 면
-  const NT = 192, NS = 20, pos = [], uv = [], idx = [];
-  for (let i = 0; i <= NT; i++) {
-    const t = i / NT * Math.PI * 2, c = Math.cos(t), sn = Math.sin(t);
-    for (let j = 0; j <= NS; j++) {
-      const s2 = j / NS, x = OW * c + (A - OW) * c * s2, z = OD * sn + (B - OD) * sn * s2;
-      pos.push(x, roofY(x, z), z); uv.push(i / NT * 24, s2 * 3);
-    }
-  }
-  for (let i = 0; i < NT; i++) for (let j = 0; j < NS; j++) {
-    const p0 = i * (NS + 1) + j, p1 = p0 + NS + 1;
-    idx.push(p0, p1, p0 + 1, p1, p1 + 1, p0 + 1);
-  }
-  const rg = new THREE.BufferGeometry();
-  rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-  rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
-  rg.setIndex(idx); rg.computeVertexNormals();
-  const roofTex = canvasTex(256, 256, (x, w, h) => {
-    x.fillStyle = '#d3d8de'; x.fillRect(0, 0, w, h);
-    x.strokeStyle = 'rgba(90,100,115,.28)'; x.lineWidth = 1.5;
-    for (let k = -4; k <= 8; k++) {
-      x.beginPath(); x.moveTo(k * w / 4, 0); x.lineTo(k * w / 4 + w, h); x.stroke();
-      x.beginPath(); x.moveTo(k * w / 4, h); x.lineTo(k * w / 4 + w, 0); x.stroke();
-    }
-  });
-  roofTex.wrapT = THREE.RepeatWrapping;
-  g.add(new THREE.Mesh(rg, new THREE.MeshStandardMaterial({ map: roofTex, metalness: .55, roughness: .4, side: THREE.DoubleSide })));
-
-  // 개폐부 테두리 + 뒤쪽 트러스
-  const edgePts = [], trussPts = [];
-  for (let i = 0; i < 160; i++) {
-    const t = i / 160 * Math.PI * 2, x = OW * Math.cos(t), z = OD * Math.sin(t), y = roofY(x, z);
-    edgePts.push(new THREE.Vector3(x, y + .3, z));
-    if (Math.sin(t) < -0.05) trussPts.push(new THREE.Vector3(x, y + 4, z));
-  }
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(edgePts, true), 320, 1.1, 8, true), white));
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(trussPts), 160, .5, 6), white));
-  for (let k = 0; k < trussPts.length; k += 4) {
-    const p = trussPts[k], st = new THREE.Mesh(new THREE.CylinderGeometry(.25, .25, 4, 6), white);
-    st.position.set(p.x, p.y - 2, p.z); g.add(st);
-  }
-
-  // 내부 3층 관람석 (관객 질감)
-  const crowd = canvasTex(1024, 256, (x, w, h) => {
-    x.fillStyle = '#1c1a24'; x.fillRect(0, 0, w, h);
-    const cs = ['#f4c6d6', '#d98fb3', '#f0e4ea', '#a77cc9', '#7d6c9e', '#fbe7c6'];
-    for (let i = 0; i < 9000; i++) { x.fillStyle = cs[i % cs.length]; x.globalAlpha = .35 + (i % 7) / 12; x.fillRect((i * 97.13) % w, (i * 37.71 + (i % 13) * 5) % h, 2.5, 2.5); }
-    x.globalAlpha = 1;
-  }, 10);
-  const prof = [];
-  const tier = (r0, r1, y0, y1, n) => { for (let k = 0; k < n; k++) {
-    const r = r0 + (r1 - r0) * k / n, y = y0 + (y1 - y0) * k / n, dr = (r1 - r0) / n, dy = (y1 - y0) / n;
-    prof.push(new THREE.Vector2(r, y), new THREE.Vector2(r, y + dy), new THREE.Vector2(r + dr * .999, y + dy)); } };
-  prof.push(new THREE.Vector2(.37, 1.2));
-  tier(.37, .56, 1.2, 12, 10); prof.push(new THREE.Vector2(.56, 14), new THREE.Vector2(.59, 14));
-  tier(.59, .74, 14, 24, 9);  prof.push(new THREE.Vector2(.74, 26), new THREE.Vector2(.77, 26));
-  tier(.77, .87, 26, 35, 8);  prof.push(new THREE.Vector2(.87, 35), new THREE.Vector2(.89, 35), new THREE.Vector2(.89, 1.2));
-  const bowl = new THREE.Mesh(new THREE.LatheGeometry(prof, 160),
-    new THREE.MeshStandardMaterial({ map: crowd, roughness: .85, flatShading: true, side: THREE.DoubleSide, emissive: 0x2a1a33 }));
-  bowl.scale.set(a, 1, b); g.add(bowl);
-
-  // 플로어(관객), 무대, LED 3면, 조명
-  const floor = new THREE.Mesh(new THREE.CircleGeometry(1, 96), new THREE.MeshStandardMaterial({ map: crowd, roughness: .9, emissive: 0x1a1020 }));
-  floor.rotation.x = -Math.PI / 2; floor.scale.set(a * .375, b * .375, 1); floor.position.y = 1.25; g.add(floor);
-  const sz = -b * .3;
-  const stage = new THREE.Mesh(new THREE.BoxGeometry(44, 3, 14), new THREE.MeshStandardMaterial({ color: 0x0c0c10, roughness: .4 }));
-  stage.position.set(0, 2.7, sz); g.add(stage);
-  const stageTop = new THREE.Mesh(new THREE.PlaneGeometry(40, 12), new THREE.MeshBasicMaterial({ color: 0xc9b8ff }));
-  stageTop.rotation.x = -Math.PI / 2; stageTop.position.set(0, 4.25, sz); g.add(stageTop);
-  const ledTex = canvasTex(256, 128, (x, w, h) => {
-    const gr = x.createLinearGradient(0, 0, w, h);
-    gr.addColorStop(0, '#2b3cff'); gr.addColorStop(.5, '#b56bff'); gr.addColorStop(1, '#ff7ac8');
-    x.fillStyle = gr; x.fillRect(0, 0, w, h);
-    x.fillStyle = 'rgba(255,255,255,.85)'; x.beginPath(); x.arc(w / 2, h * .62, h * .28, Math.PI, 0); x.fill();
-    x.beginPath(); x.arc(w / 2, h * .32, h * .14, 0, Math.PI * 2); x.fill();
-  });
-  const ledMat = new THREE.MeshBasicMaterial({ map: ledTex, side: THREE.DoubleSide });
-  const main = new THREE.Mesh(new THREE.PlaneGeometry(30, 13), ledMat); main.position.set(0, 13, sz - 8); g.add(main);
-  for (const sx of [-30, 30]) { const sd = new THREE.Mesh(new THREE.PlaneGeometry(13, 8), ledMat); sd.position.set(sx, 12, sz - 4); g.add(sd); }
-  const rig = new THREE.Mesh(new THREE.BoxGeometry(46, 1, 1), white); rig.position.set(0, 24, sz); g.add(rig);
-  const beamMat = new THREE.MeshBasicMaterial({ color: 0xd8ccff, transparent: true, opacity: .12, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
-  for (let i = 0; i < 9; i++) {
-    const cone = new THREE.Mesh(new THREE.ConeGeometry(4.5, 22, 16, 1, true), beamMat);
-    cone.position.set(-20 + i * 5, 13, sz + 2); cone.rotation.z = (i - 4) * .09; g.add(cone);
-  }
-
-  // 둘레 나무
-  const leaf = new THREE.MeshStandardMaterial({ color: 0x5f9a3c, roughness: .9 }), trunk = new THREE.MeshStandardMaterial({ color: 0x6b5440 });
-  for (let i = 0; i < 56; i++) {
-    const t = i / 56 * Math.PI * 2 + (i % 2) * .03, rr = 1.08 + (i % 3) * .025;
-    const tr = new THREE.Group();
-    const tk = new THREE.Mesh(new THREE.CylinderGeometry(.3, .4, 3, 6), trunk); tk.position.y = 1.5; tr.add(tk);
-    const cr = new THREE.Mesh(new THREE.SphereGeometry(2.6 + (i % 4) * .4, 10, 8), leaf); cr.position.y = 4.6; tr.add(cr);
-    tr.position.set(Math.cos(t) * a * rr, .6, Math.sin(t) * b * rr); g.add(tr);
-  }
-  return g;
-}
-const dome = buildDome();
+const dome = new THREE.Group();
+let domeReady = false;
 
 // ===== 미리보기 (AR 들어가기 전) =====
 const preview = new THREE.Group();
-preview.add(dome.clone());
-const ground = new THREE.Mesh(new THREE.CircleGeometry(220, 64), new THREE.MeshStandardMaterial({ color: 0x23303a }));
+preview.add(dome);
+const ground = new THREE.Mesh(new THREE.CircleGeometry(260, 64), new THREE.MeshStandardMaterial({ color: 0x23303a }));
 ground.rotation.x = -Math.PI / 2; preview.add(ground);
 scene.add(preview);
-camera.position.set(60, 150, 330);
+camera.position.set(40, 120, 360);
 const orbit = new OrbitControls(camera, renderer.domElement);
-orbit.target.set(0, 30, 0); orbit.autoRotate = true; orbit.autoRotateSpeed = .4; orbit.update();
+orbit.target.set(0, 45, 0); orbit.autoRotate = true; orbit.autoRotateSpeed = .4; orbit.update();
 
 // ===== AR =====
 const anchorG = new THREE.Group(); // 터치 순간의 기준 좌표계
 anchorG.visible = false;
-const placed = dome.clone();
+const placed = new THREE.Group();
 anchorG.add(placed);
+{
+  const posterTex = new THREE.TextureLoader().load('poster.jpg?v=4');
+  posterTex.flipY = false; posterTex.colorSpace = THREE.SRGBColorSpace;
+  const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
+  msg('돔 모델 불러오는 중…');
+  loader.load('dome.glb?v=4', g => {
+    applyDomeMaterials(THREE, g.scene, posterTex);
+    dome.add(g.scene, contactShadow());
+    placed.add(dome.clone());
+    domeReady = true;
+    msg('돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.');
+  }, undefined, e => msg('돔 모델을 불러오지 못했습니다. 새로고침해 주세요.'));
+}
 scene.add(anchorG);
 let tapCam = null; // {pos, yaw, groundY}
 
@@ -327,6 +177,7 @@ function onSelect() {
 }
 
 async function startAR() {
+  if (!domeReady) { msg('돔 모델을 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
   if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-ar').catch(() => false))) {
     msg('이 기기나 브라우저는 AR을 지원하지 않습니다. 갤럭시 크롬에서 열고, "Google Play 서비스 AR"이 설치돼 있는지 확인하세요.');
     return;
