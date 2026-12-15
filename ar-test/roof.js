@@ -2,21 +2,22 @@
 export function buildRoof(THREE, roofMat, steelMat, P = {}) {
   {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
-    const gr = x.createLinearGradient(0, 0, 256, 256); gr.addColorStop(0, '#8fc4f2'); gr.addColorStop(1, '#4f8fd6');
+    const gr = x.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#e9eef4'); gr.addColorStop(.5, '#cfd8e2'); gr.addColorStop(1, '#e9eef4');
     x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
-    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 0, 128, 256);
-    x.strokeStyle = '#eef3f8'; x.lineWidth = 10; x.strokeRect(0, 0, 256, 256);
-    x.lineWidth = 4; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 256); x.stroke();
+    x.strokeStyle = 'rgba(80,95,115,.45)'; x.lineWidth = 3;
+    for (let k = 0; k <= 4; k++) { x.beginPath(); x.moveTo(0, k * 64); x.lineTo(256, k * 64); x.stroke(); }
+    x.lineWidth = 2; x.beginPath(); x.moveTo(128, 0); x.lineTo(128, 256); x.stroke();
     const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 8;
-    roofMat = new THREE.MeshStandardMaterial({ map: t, metalness: .35, roughness: .12, transparent: true, opacity: .88, side: THREE.DoubleSide });
+    roofMat = new THREE.MeshStandardMaterial({ map: t, metalness: .7, roughness: .22, side: THREE.DoubleSide });
   }
   const A = P.A ?? 125, B = P.B ?? 108, RIM = P.RIM ?? .915, WALL = P.WALL ?? 48, RISE = P.RISE ?? 46;
-  const RA = A * RIM, RB = B * RIM, OX = (P.OX ?? .40) * RA, OZ = (P.OZ ?? .55) * RB, OP = P.OP ?? 4;
-  const LIP = 3, LIFT = 3.2, SKIRT = 3.4, TRAVEL = OX + 5;
-  const roofY = (x, z) => WALL + RISE * Math.sqrt(Math.max(0, 1 - (x / RA) ** 2 - (z / RB) ** 2));
+  const RA = A * RIM, RB = B * RIM, OX = (P.OX ?? .5) * RA, OZ = (P.OZ ?? 1.06) * RB, OP = P.OP ?? 6;
+  const LIP = 4, LIFT = 3.5, SKIRT = 3.6, TRAVEL = .42 * RA;
+  const roofY = (x, z) => { const q = 1 - (x / RA) ** 2 - (z / RB) ** 2; return q >= 0 ? WALL + RISE * Math.sqrt(q) : Math.max(WALL - 18, WALL - RISE * .9 * Math.sqrt(-q)); };
   const EX = OX + LIP, EZ = OZ + LIP;
-  const xe = z => EX * Math.pow(Math.max(0, 1 - (z / EZ) ** 2), 1 / OP);
-  const NZ = 56, NX = 34;
+  const Xr = z => RA * Math.sqrt(Math.max(0, 1 - (z / RB) ** 2));
+  const xe = z => Math.min(EX * Math.pow(Math.max(0, 1 - (z / EZ) ** 2), 1 / OP), Xr(z) + LIP);
+  const NZ = 72, NX = 40;
   const group = new THREE.Group(); group.name = 'roof_moving';
   const panels = [];
   for (const s of [-1, 1]) {
@@ -24,7 +25,7 @@ export function buildRoof(THREE, roofMat, steelMat, P = {}) {
     const base = [], drop = [];
     for (let i = -1; i <= NZ + 1; i++) {
       const ii = Math.min(Math.max(i, 0), NZ);
-      const z = -EZ + 2 * EZ * ii / NZ;
+      const z = (-RB + 2 * RB * ii / NZ) * .998;
       for (let j = -1; j <= NX + 1; j++) {
         const jj = Math.min(Math.max(j, 0), NX);
         const x0 = -1 + (xe(z) + 1) * jj / NX;
@@ -65,7 +66,7 @@ export function buildRoof(THREE, roofMat, steelMat, P = {}) {
     }
   };
   update();
-  const OPEN_MS = 4000, HOLD_MS = 3000, CYCLE = 2 * (OPEN_MS + HOLD_MS);
+  const OPEN_MS = 5000, HOLD_MS = 3000, CYCLE = 2 * (OPEN_MS + HOLD_MS);
   const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
   let auto = true, start = null, frozenAt = 0;
   const cycleF = ph => ph < OPEN_MS ? ease(ph / OPEN_MS) : ph < OPEN_MS + HOLD_MS ? 1
