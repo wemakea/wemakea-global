@@ -257,6 +257,7 @@ async function startAR() {
     });
   } catch (e) { msg('AR을 시작하지 못했습니다: ' + e.message); return; }
   preview.visible = false; orbit.enabled = false; orbit.autoRotate = false;
+  if (mode === 'real') scene.fog = new THREE.FogExp2(0xc9cdd3, +(Q.get('haze') ?? 0.0007)); // 멀리 있는 실제 건물처럼 살짝 뿌옇게 (700m에서 약 20%)
   renderer.xr.setReferenceSpaceType('local');
   await renderer.xr.setSession(session);
   $('modes').style.display = 'none'; $('start').parentElement.style.display = 'none';
