@@ -48,6 +48,12 @@ button.on{background:#b8f5d0;color:#111}
     <button class="alt" data-a="hUp1">▲ 1m</button>
     <button class="alt" data-a="hUp10">▲ 10m</button>
   </div>
+  <div class="row" id="eyeRow">
+    <label style="flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:0 12px;font-size:14px">
+      내려다보는 높이 (지면에서 m)
+      <input id="eye" type="number" inputmode="decimal" min="0" step="1" style="width:72px;font-size:16px;padding:6px;border-radius:6px;border:0">
+    </label>
+  </div>
   <div class="row" id="roofRow" style="display:none">
     <button id="roofBtn" class="alt">지붕 개폐 반복 멈추기</button>
   </div>
@@ -78,7 +84,7 @@ const CFG = {
   ang: +(Q.get('a') ?? 0),      // 조준 방향 대비 돔 방향 (°, 오른쪽 +)
 };
 const KEY = 'domeAR-adj';
-let adj = { rot: 0, dist: 0, midDist: 0, deskRot: 0, deskSize: 60, h: 0 };
+let adj = { rot: 0, dist: 0, midDist: 0, deskRot: 0, deskSize: 60, h: 0, eye: 0 };
 try { adj = Object.assign(adj, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const saveAdj = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
 
@@ -173,13 +179,19 @@ function layout() {
     placed.scale.setScalar(mid ? 0.08 : 1); // 교차로 모드: 가로 20m
     const yaw = tapCam.yaw - THREE.MathUtils.degToRad((mid ? 0 : CFG.ang) + adj.rot);
     const d = mid ? 15 + adj.midDist : CFG.dist + adj.dist;
-    anchorG.position.set(tapCam.pos.x, tapCam.groundY + adj.h, tapCam.pos.z); // 높은 곳(창가)에서는 ▼로 실제 땅까지 내림
-    anchorG.rotation.set(0, yaw, 0);
-    placed.position.set(0, 0, -d); // 앞쪽(-Z)으로 d m
+    if (tapCam.aim) {   // 높은 곳: 십자선으로 찍은 땅 위가 돔 중심, 거리 버튼은 앞뒤 미세 이동
+      anchorG.position.set(tapCam.aim.x, tapCam.groundY + adj.h, tapCam.aim.z);
+      anchorG.rotation.set(0, tapCam.yaw - THREE.MathUtils.degToRad(adj.rot), 0);
+      placed.position.set(0, 0, -(mid ? adj.midDist : adj.dist));
+    } else {
+      anchorG.position.set(tapCam.pos.x, tapCam.groundY + adj.h, tapCam.pos.z);
+      anchorG.rotation.set(0, yaw, 0);
+      placed.position.set(0, 0, -d); // 앞쪽(-Z)으로 d m
+    }
   }
   anchorG.visible = true;
   inside.setScale(placed.scale.x);
-  const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · 거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}° · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`;
+  const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내려다보기 ${adj.eye}m · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}° · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`;
   msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
@@ -188,6 +200,14 @@ function onSelect() {
   const pos = new THREE.Vector3(); xrCam.getWorldPosition(pos);
   const dir = new THREE.Vector3(); xrCam.getWorldDirection(dir);
   const yaw = Math.atan2(-dir.x, -dir.z);
+  if (mode !== 'small' && adj.eye > 3) {               // 높은 곳: 십자선이 가리키는 땅 위에 돔 중심
+    const gy0 = pos.y - adj.eye;
+    if (dir.y > -0.02) { msg('땅을 향해 아래로 기울여 십자선을 돔 중심이 될 곳에 맞춘 뒤 누르세요.'); return; }
+    const t = (gy0 - pos.y) / dir.y;
+    const aim = pos.clone().add(dir.clone().multiplyScalar(t));
+    tapCam = { pos, yaw, groundY: gy0, hit: aim, aim };
+    layout(); return;
+  }
   const hit = reticle.visible ? new THREE.Vector3().setFromMatrixPosition(reticle.matrix) : pos.clone().add(dir.multiplyScalar(1.5));
   const gy = reticle.visible ? hit.y : (groundY ?? pos.y - 1.5);
   tapCam = { pos, yaw, groundY: gy, hit };
@@ -210,11 +230,13 @@ async function startAR() {
   renderer.xr.setReferenceSpaceType('local');
   await renderer.xr.setSession(session);
   $('modes').style.display = 'none'; $('start').parentElement.style.display = 'none';
+  $('eyeRow').style.display = 'none';
   $('adj').style.display = 'flex';
   if (mode !== 'small') $('adj2').style.display = 'flex';
   if (mode !== 'small') $('cross').style.display = 'block';
   if (mode === 'small') { $('bL').textContent = '◀ 15°'; $('bR').textContent = '15° ▶'; $('bNear').textContent = '작게'; $('bFar').textContent = '크게'; }
   if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
+  if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
   msg(mode === 'real'
     ? '기준점에 서서 바닥을 비춰 초록 원이 보이면, 십자선을 조준 대상에 맞추고 화면을 누르세요.'
     : mode === 'mid'
@@ -226,6 +248,8 @@ async function startAR() {
   session.addEventListener('end', () => location.reload());
 }
 
+$('eye').value = adj.eye || '';
+$('eye').addEventListener('input', e => { adj.eye = Math.max(0, parseFloat(e.target.value) || 0); saveAdj(); });
 $('start').onclick = startAR;
 $('roofBtn').addEventListener('click', e => {
   e.stopPropagation();
