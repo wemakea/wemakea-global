@@ -61,7 +61,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { applyDomeMaterials } from './materials.js?v=10';
 import { buildInterior } from './interior.js?v=10';
-import { buildRoof } from './roof.js?v=16';
+import { buildRoof } from './roof.js?v=17';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
@@ -137,7 +137,9 @@ anchorG.add(placed);
     roofMov = buildRoof(THREE, M.roof, steel2);
     dome.add(g.scene, inside.group, roofMov.group, contactShadow());
     $('roofRow').style.display = 'flex';
-    placed.add(dome.clone());
+    const domeCopy = dome.clone();
+    placed.add(domeCopy);
+    roofMov.adopt(domeCopy);
     domeReady = true;
     msg('돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.');
   }, undefined, e => msg('돔 모델을 불러오지 못했습니다. 새로고침해 주세요.'));

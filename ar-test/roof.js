@@ -24,7 +24,7 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   const pivots = [];
   const NZ = 60, NA = 40;
   for (const s of [-1, 1]) {
-    const pivot = new THREE.Group(); pivot.position.set(0, YC, 0); group.add(pivot);
+    const pivot = new THREE.Group(); pivot.position.set(0, YC, 0); pivot.userData.roofS = s; group.add(pivot);
     const lift = LIFT + (s > 0 ? .25 : 0);
     const pos = [], uv = [];
     const W = NA + 3, H = NZ + 3;
@@ -54,6 +54,8 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   }
   let f = 0;
   const apply = () => { for (const { s, pivot } of pivots) pivot.rotation.z = -s * TH * f; };
+  // AR용 복제본의 지붕도 같이 돌림
+  const adopt = root => root.traverse(o => { if (o.userData.roofS && !pivots.some(p => p.pivot === o)) pivots.push({ s: o.userData.roofS, pivot: o }); });
   const OPEN_MS = 5000, HOLD_MS = 3000, CYCLE = 2 * (OPEN_MS + HOLD_MS);
   const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
   const cycleF = ph => ph < OPEN_MS ? ease(ph / OPEN_MS) : ph < OPEN_MS + HOLD_MS ? 1
@@ -61,6 +63,7 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   let auto = true, start = null, frozenAt = 0;
   return {
     group,
+    adopt,
     get auto() { return auto; },
     toggleAuto(now) {
       if (auto) { auto = false; frozenAt = (now - start) % CYCLE; } else { auto = true; start = now - frozenAt; }
