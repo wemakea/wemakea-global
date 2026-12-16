@@ -99,7 +99,7 @@ export function buildInterior(THREE, P = {}) {
   }
   // 객석 쪽으로 쏘는 큰 빔
   for (let i = 0; i < 6; i++) {
-    const len = 90, geo = new THREE.ConeGeometry(6, len, 18, 1, true); geo.translate(0, -len / 2, 0);
+    const len = 58, geo = new THREE.ConeGeometry(5, len, 18, 1, true); geo.translate(0, -len / 2, 0);
     const b = new THREE.Mesh(geo, i % 2 ? beamMat : beamMat2);
     b.position.set(-25 + i * 10, 27, stageZ + 2); b.rotation.set(1.2, 0, (i - 2.5) * .22); beams.add(b);
   }
