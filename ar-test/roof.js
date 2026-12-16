@@ -4,13 +4,14 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   const A = P.A ?? 125, B = P.B ?? 108, RIM = P.RIM ?? .915, WALL = P.WALL ?? 48, RISE = P.RISE ?? 46;
   const RA = A * RIM, RB = B * RIM;
   const DD = (RA ** 2 - RISE ** 2) / (2 * RISE), YC = WALL - DD;
-  const TH = (P.THETA ?? 17) * Math.PI / 180, LIP = 4, MARGIN = 1.5, LIFT = 1.6, SKIRT = 2.4;
+  const TH = (P.THETA ?? 17) * Math.PI / 180, LIP = 4, MARGIN = 1.5, LIFT = 1.0, SKIRT = 1.6;
   const Xr = z => RA * Math.sqrt(Math.max(0, 1 - (z / RB) ** 2));
   const Rc = z => Math.sqrt(Xr(z) ** 2 + DD ** 2);
   const ZE = (P.ZE ?? .72) * RB;
   const PHI = Math.atan2(Xr(ZE), DD) - TH - Math.PI / 180;   // 폭(각도) 일정: 반원통 조각
   let mat;
-  {
+  if (P.tex) mat = new THREE.MeshStandardMaterial({ map: P.tex, color: 0xdfe6ee, metalness: .82, roughness: .26, side: THREE.DoubleSide });
+  else {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     const gr = x.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#e9eef4'); gr.addColorStop(.5, '#cfd8e2'); gr.addColorStop(1, '#e9eef4');
     x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
@@ -35,7 +36,7 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
         const jj = Math.min(Math.max(j, 0), NA), ph = p0 + (Math.max(p1, p0) - p0) * jj / NA;
         const r = R - ((i < 0 || i > NZ || j < 0 || j > NA) ? SKIRT : 0);
         pos.push(s * r * Math.sin(ph), r * Math.cos(ph), z);
-        uv.push(R * ph / 9, z / 9);
+        uv.push(R * ph / 12, z / 12);
       }
     }
     const top = [], skirt = [];

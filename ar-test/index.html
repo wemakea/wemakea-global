@@ -72,9 +72,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=20';
+import { applyDomeMaterials } from './materials.js?v=21';
 import { buildInterior } from './interior.js?v=10';
-import { buildRoof } from './roof.js?v=17';
+import { buildRoof } from './roof.js?v=18';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
@@ -126,7 +126,7 @@ let roofMov = null;
 // 유리 너머 콘코스 3개 층의 사람들
 function concoursePeople() {
   const pos = [], col = [], A = 125, B = 108;
-  const floors = [[24.7, .99], [33.7, .975], [42.8, .945]];
+  const floors = [[25.7, .993], [35.8, .979], [45.9, .956]];
   let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
   for (const [y, rw] of floors) for (let i = 0; i < 1500; i++) {
     const t = rnd() * Math.PI * 2, r = .82 + (rw - .86) * rnd();
@@ -161,11 +161,11 @@ anchorG.add(placed);
 {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=20', g => {
+  loader.load('dome.glb?v=21', g => {
     const M = applyDomeMaterials(THREE, g.scene, null);
     const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
-    roofMov = buildRoof(THREE, M.roof, steel2);
-    dome.add(g.scene, inside.group, roofMov.group, people.points, contactShadow());
+    roofMov = buildRoof(THREE, M.roof, steel2, { WALL: 56, RISE: 38, THETA: 13, tex: M.roof.map });
+    dome.add(g.scene, inside.group, roofMov.group, contactShadow());
     $('roofRow').style.display = 'flex';
     const domeCopy = dome.clone();
     placed.add(domeCopy);
