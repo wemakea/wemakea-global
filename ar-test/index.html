@@ -55,6 +55,12 @@ button.on{background:#b8f5d0;color:#111}
       <input id="eye" type="number" inputmode="decimal" min="0" step="1" style="width:72px;font-size:16px;padding:6px;border-radius:6px;border:0">
     </label>
   </div>
+  <div class="row" id="sdRow">
+    <label style="flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:0 12px;font-size:14px">
+      부지 중심까지 거리 (m, 비우면 조준으로)
+      <input id="sd" type="number" inputmode="decimal" min="0" step="10" style="width:72px;font-size:16px;padding:6px;border-radius:6px;border:0">
+    </label>
+  </div>
   <div class="row" id="roofRow" style="display:none">
     <button id="roofBtn" class="alt">지붕 개폐 반복 멈추기</button>
   </div>
@@ -85,8 +91,10 @@ const CFG = {
   ang: +(Q.get('a') ?? 0),      // 조준 방향 대비 돔 방향 (°, 오른쪽 +)
 };
 const KEY = 'domeAR-adj2'; // 예전 보정값(710m 등)은 버림
-let adj = { rot: 0, dist: 0, midDist: 0, deskRot: 0, deskSize: 60, h: 0, eye: 0 };
+let adj = { rot: 0, dist: 0, midDist: 0, deskRot: 0, deskSize: 60, h: 0, eye: 0, sd: 0 };
 try { adj = Object.assign(adj, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+if (Q.get('eye')) { adj.eye = +Q.get('eye'); adj.dist = 0; adj.rot = 0; }   // 링크로 현장 값 미리 넣기
+if (Q.get('sd')) { adj.sd = +Q.get('sd'); adj.dist = 0; adj.rot = 0; }
 const saveAdj = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
 
 let mode = 'real';
@@ -199,7 +207,11 @@ function layout() {
     const d = mid ? 15 + adj.midDist : CFG.dist + adj.dist;
     if (tapCam.aim) {   // 높은 곳: 눈높이만큼 아래 땅과 십자선이 만나는 곳이 돔 중심 (눈높이를 바꾸면 조준선을 따라 거리, 높이가 같이 바뀜)
       const gy = tapCam.pos.y - adj.eye;
-      const p = tapCam.pos.clone().add(tapCam.ray.clone().multiplyScalar(-adj.eye / tapCam.ray.y));
+      let p;
+      if (adj.sd > 0) {   // 거리 지정: 멀리 낮은 각도에서도 손떨림에 거리가 안 흔들림
+        const h = new THREE.Vector3(tapCam.ray.x, 0, tapCam.ray.z).normalize();
+        p = tapCam.pos.clone().add(h.multiplyScalar(adj.sd));
+      } else p = tapCam.pos.clone().add(tapCam.ray.clone().multiplyScalar(-adj.eye / tapCam.ray.y));
       anchorG.position.set(p.x, gy, p.z);
       anchorG.rotation.set(0, tapCam.yaw - THREE.MathUtils.degToRad(adj.rot), 0);
       placed.position.set(0, 0, -(mid ? adj.midDist : adj.dist));
@@ -211,7 +223,7 @@ function layout() {
   }
   anchorG.visible = true;
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
-  const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
+  const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m${adj.sd > 0 ? ` · 거리 ${adj.sd + adj.dist}m` : ` · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m`}` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
   msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
@@ -222,7 +234,7 @@ function onSelect() {
   const yaw = Math.atan2(-dir.x, -dir.z);
   if (mode !== 'small' && adj.eye > 3) {               // 높은 곳: 십자선이 가리키는 땅 위에 돔 중심
     const gy0 = pos.y - adj.eye;
-    if (dir.y > -0.02) { msg('땅을 향해 아래로 기울여 십자선을 돔 중심이 될 곳에 맞춘 뒤 누르세요.'); return; }
+    if (!(adj.sd > 0) && dir.y > -0.02) { msg('땅을 향해 아래로 기울여 십자선을 돔 중심이 될 곳에 맞춘 뒤 누르세요.'); return; }
     tapCam = { pos, yaw, ray: dir.clone(), aim: true };
     layout(); return;
   }
@@ -248,13 +260,15 @@ async function startAR() {
   renderer.xr.setReferenceSpaceType('local');
   await renderer.xr.setSession(session);
   $('modes').style.display = 'none'; $('start').parentElement.style.display = 'none';
-  $('eyeRow').style.display = 'none';
+  $('eyeRow').style.display = 'none'; $('sdRow').style.display = 'none';
+  if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) { $('bNear').textContent = '가깝게 20m'; $('bFar').textContent = '멀리 20m'; }
   $('adj').style.display = 'flex';
   if (mode !== 'small') $('adj2').style.display = 'flex';
   if (mode !== 'small' && adj.eye > 3) { const L = { hDn10: '땅 ▼10m', hDn1: '땅 ▼1m', hUp1: '땅 ▲1m', hUp10: '땅 ▲10m' }; document.querySelectorAll('#adj2 button').forEach(b => { if (L[b.dataset.a]) b.textContent = L[b.dataset.a]; }); }
   if (mode !== 'small') $('cross').style.display = 'block';
   if (mode === 'small') { $('bL').textContent = '◀ 15°'; $('bR').textContent = '15° ▶'; $('bNear').textContent = '작게'; $('bFar').textContent = '크게'; }
   if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
+  if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) msg(`내려다보기 ${adj.eye}m, 거리 ${adj.sd}m: 십자선을 부지 가운데에 좌우만 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲, 거리는 가깝게/멀리로 맞추세요.`); else
   if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
   msg(mode === 'real'
     ? '기준점에 서서 바닥을 비춰 초록 원이 보이면, 십자선을 조준 대상에 맞추고 화면을 누르세요.'
@@ -268,6 +282,8 @@ async function startAR() {
 }
 
 $('eye').value = adj.eye || '';
+$('sd').value = adj.sd || '';
+$('sd').addEventListener('input', e => { adj.sd = Math.max(0, parseFloat(e.target.value) || 0); adj.dist = 0; saveAdj(); });
 $('eye').addEventListener('input', e => { adj.eye = Math.max(0, parseFloat(e.target.value) || 0); saveAdj(); });
 $('start').onclick = startAR;
 $('roofBtn').addEventListener('click', e => {
@@ -295,7 +311,7 @@ document.querySelectorAll('#adj button, #adj2 button').forEach(btn => btn.addEve
   if (k === 'reset') { adj.rot = 0; adj.dist = 0; adj.midDist = 0; adj.h = 0; }
   if (k === 'rotL') adj.rot -= 1; if (k === 'rotR') adj.rot += 1;
   if (mode === 'mid') { if (k === 'near') adj.midDist -= 1; if (k === 'far') adj.midDist += 1; }
-  else { if (k === 'near') adj.dist -= 5; if (k === 'far') adj.dist += 5; }
+  else { const st = tapCam && tapCam.aim && adj.sd > 0 ? 20 : 5; if (k === 'near') adj.dist -= st; if (k === 'far') adj.dist += st; }
   saveAdj(); layout();
 }));
 // 조정 버튼 터치가 AR 'select'로 같이 잡히지 않도록
