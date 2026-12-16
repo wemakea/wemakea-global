@@ -29,6 +29,12 @@ export function applyDomeMaterials(THREE, root, posterTex) {
   const crowdTex = new THREE.TextureLoader().load(new URL('./crowd.jpg?v=8', import.meta.url).href);
   crowdTex.colorSpace = THREE.SRGBColorSpace; crowdTex.wrapS = crowdTex.wrapT = THREE.MirroredRepeatWrapping; crowdTex.flipY = false;
   crowdTex.repeat.set(1.6, 1.6);
+  const glassTex = canvasTex(64, 256, (x, w, h) => {
+    x.fillStyle = '#9fc4e8'; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(255,255,255,.18)'; x.fillRect(0, 0, w * .45, h);
+    x.fillStyle = '#eef3f8'; x.fillRect(0, 0, 3, h);
+    for (const f of [.28, .56, .84]) x.fillRect(0, Math.round((1 - f) * h) - 2, w, 4);
+  });
   const M = {
     plaza: new THREE.MeshStandardMaterial({ color: 0x9c998f, roughness: .95 }),
     roofin: new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: .8, side: THREE.DoubleSide }),
@@ -41,11 +47,15 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     crowd: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8, side: THREE.DoubleSide }),
     floor: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8 }),
     poster: new THREE.MeshBasicMaterial({ map: posterTex, side: THREE.DoubleSide }),
-    glass: new THREE.MeshStandardMaterial({ color: 0x9cc4ec, metalness: .9, roughness: .05, transparent: true, opacity: .42, depthWrite: false, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({ map: glassTex, color: 0xffffff, metalness: .85, roughness: .06, transparent: true, opacity: .48, depthWrite: false, side: THREE.DoubleSide }),
     steel: new THREE.MeshStandardMaterial({ color: 0xf2f5f8, metalness: .6, roughness: .28, emissive: 0x3a3f46 }),
     canopy: new THREE.MeshStandardMaterial({ color: 0xf2f4f6, metalness: .3, roughness: .4, emissive: 0x332a1a }),
     slab: new THREE.MeshStandardMaterial({ color: 0xe9dcc6, emissive: 0xffbf73, emissiveIntensity: .45, roughness: .6 }),
     innerwall: new THREE.MeshStandardMaterial({ map: innerTex, emissive: 0xffffff, emissiveMap: innerTex, emissiveIntensity: .55, roughness: .7 }),
+    ledstrip: new THREE.MeshBasicMaterial({ color: 0xfff1d6, toneMapped: false }),
+    skylight: new THREE.MeshStandardMaterial({ color: 0x3d5873, metalness: .9, roughness: .08 }),
+    portal: new THREE.MeshStandardMaterial({ color: 0xffe2b5, emissive: 0xffc98a, emissiveIntensity: .8, roughness: .2, side: THREE.DoubleSide }),
+    stone: new THREE.MeshStandardMaterial({ color: 0xcfcac2, roughness: .9 }),
     tree: new THREE.MeshStandardMaterial({ color: 0x5c9440, roughness: .9, flatShading: true }),
     trunk: new THREE.MeshStandardMaterial({ color: 0x6b5440 }),
   };

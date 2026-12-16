@@ -47,6 +47,7 @@ button.on{background:#b8f5d0;color:#111}
     <button class="alt" data-a="hDn1">▼ 1m</button>
     <button class="alt" data-a="hUp1">▲ 1m</button>
     <button class="alt" data-a="hUp10">▲ 10m</button>
+    <button class="alt" data-a="reset">보정 초기화</button>
   </div>
   <div class="row" id="eyeRow">
     <label style="flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.12);border-radius:10px;padding:0 12px;font-size:14px">
@@ -71,7 +72,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=10';
+import { applyDomeMaterials } from './materials.js?v=20';
 import { buildInterior } from './interior.js?v=10';
 import { buildRoof } from './roof.js?v=17';
 
@@ -83,7 +84,7 @@ const CFG = {
   dist: +(Q.get('d') ?? 150),   // 기준점 → 돔 중심 거리 (m)
   ang: +(Q.get('a') ?? 0),      // 조준 방향 대비 돔 방향 (°, 오른쪽 +)
 };
-const KEY = 'domeAR-adj';
+const KEY = 'domeAR-adj2'; // 예전 보정값(710m 등)은 버림
 let adj = { rot: 0, dist: 0, midDist: 0, deskRot: 0, deskSize: 60, h: 0, eye: 0 };
 try { adj = Object.assign(adj, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
 const saveAdj = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
@@ -116,12 +117,29 @@ function contactShadow() {
   gr.addColorStop(0, 'rgba(0,0,0,.5)'); gr.addColorStop(.75, 'rgba(0,0,0,.2)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
   x.fillStyle = gr; x.fillRect(0, 0, 256, 256);
   const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false }));
-  m.rotation.x = -Math.PI / 2; m.scale.set(170, 152, 1); m.position.y = .05; m.renderOrder = -1;
+  m.rotation.x = -Math.PI / 2; m.scale.set(150, 132, 1); m.position.y = .05; m.renderOrder = -1;
   return m;
 }
 const dome = new THREE.Group();
 let domeReady = false;
 let roofMov = null;
+// 유리 너머 콘코스 3개 층의 사람들
+function concoursePeople() {
+  const pos = [], col = [], A = 125, B = 108;
+  const floors = [[24.7, .99], [33.7, .975], [42.8, .945]];
+  let sd = 11; const rnd = () => (sd = (sd * 16807) % 2147483647) / 2147483647;
+  for (const [y, rw] of floors) for (let i = 0; i < 1500; i++) {
+    const t = rnd() * Math.PI * 2, r = .82 + (rw - .86) * rnd();
+    pos.push(Math.cos(t) * A * r, y + .9, Math.sin(t) * B * r);
+    const k = .08 + rnd() * .2; col.push(k, k * .9, k * .85);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  const m = new THREE.PointsMaterial({ size: .75, vertexColors: true, sizeAttenuation: true });
+  return { points: new THREE.Points(g, m), mat: m };
+}
+const people = concoursePeople();
 const inside = buildInterior(THREE, { A: 108, B: 125, FRONTH: 1, stageZ: -26, TIERS: [[.28, .45, 1.0, 15, 10], [.48, .62, 18, 34, 10], [.65, .77, 37, 52, 9]] });
 inside.group.rotation.y = Math.PI / 2; // 무대를 긴 축(-x) 끝으로
 
@@ -143,11 +161,11 @@ anchorG.add(placed);
 {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=16', g => {
+  loader.load('dome.glb?v=20', g => {
     const M = applyDomeMaterials(THREE, g.scene, null);
     const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
     roofMov = buildRoof(THREE, M.roof, steel2);
-    dome.add(g.scene, inside.group, roofMov.group, contactShadow());
+    dome.add(g.scene, inside.group, roofMov.group, people.points, contactShadow());
     $('roofRow').style.display = 'flex';
     const domeCopy = dome.clone();
     placed.add(domeCopy);
@@ -179,8 +197,10 @@ function layout() {
     placed.scale.setScalar(mid ? 0.08 : 1); // 교차로 모드: 가로 20m
     const yaw = tapCam.yaw - THREE.MathUtils.degToRad((mid ? 0 : CFG.ang) + adj.rot);
     const d = mid ? 15 + adj.midDist : CFG.dist + adj.dist;
-    if (tapCam.aim) {   // 높은 곳: 십자선으로 찍은 땅 위가 돔 중심, 거리 버튼은 앞뒤 미세 이동
-      anchorG.position.set(tapCam.aim.x, tapCam.groundY + adj.h, tapCam.aim.z);
+    if (tapCam.aim) {   // 높은 곳: 눈높이만큼 아래 땅과 십자선이 만나는 곳이 돔 중심 (눈높이를 바꾸면 조준선을 따라 거리, 높이가 같이 바뀜)
+      const gy = tapCam.pos.y - adj.eye;
+      const p = tapCam.pos.clone().add(tapCam.ray.clone().multiplyScalar(-adj.eye / tapCam.ray.y));
+      anchorG.position.set(p.x, gy, p.z);
       anchorG.rotation.set(0, tapCam.yaw - THREE.MathUtils.degToRad(adj.rot), 0);
       placed.position.set(0, 0, -(mid ? adj.midDist : adj.dist));
     } else {
@@ -190,8 +210,8 @@ function layout() {
     }
   }
   anchorG.visible = true;
-  inside.setScale(placed.scale.x);
-  const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내려다보기 ${adj.eye}m · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}° · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`;
+  inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
+  const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
   msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
@@ -203,9 +223,7 @@ function onSelect() {
   if (mode !== 'small' && adj.eye > 3) {               // 높은 곳: 십자선이 가리키는 땅 위에 돔 중심
     const gy0 = pos.y - adj.eye;
     if (dir.y > -0.02) { msg('땅을 향해 아래로 기울여 십자선을 돔 중심이 될 곳에 맞춘 뒤 누르세요.'); return; }
-    const t = (gy0 - pos.y) / dir.y;
-    const aim = pos.clone().add(dir.clone().multiplyScalar(t));
-    tapCam = { pos, yaw, groundY: gy0, hit: aim, aim };
+    tapCam = { pos, yaw, ray: dir.clone(), aim: true };
     layout(); return;
   }
   const hit = reticle.visible ? new THREE.Vector3().setFromMatrixPosition(reticle.matrix) : pos.clone().add(dir.multiplyScalar(1.5));
@@ -233,6 +251,7 @@ async function startAR() {
   $('eyeRow').style.display = 'none';
   $('adj').style.display = 'flex';
   if (mode !== 'small') $('adj2').style.display = 'flex';
+  if (mode !== 'small' && adj.eye > 3) { const L = { hDn10: '땅 ▼10m', hDn1: '땅 ▼1m', hUp1: '땅 ▲1m', hUp10: '땅 ▲10m' }; document.querySelectorAll('#adj2 button').forEach(b => { if (L[b.dataset.a]) b.textContent = L[b.dataset.a]; }); }
   if (mode !== 'small') $('cross').style.display = 'block';
   if (mode === 'small') { $('bL').textContent = '◀ 15°'; $('bR').textContent = '15° ▶'; $('bNear').textContent = '작게'; $('bFar').textContent = '크게'; }
   if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
@@ -269,7 +288,11 @@ document.querySelectorAll('#adj button, #adj2 button').forEach(btn => btn.addEve
     if (k === 'near') adj.deskSize = Math.max(20, adj.deskSize - 10); if (k === 'far') adj.deskSize = Math.min(200, adj.deskSize + 10);
     saveAdj(); layout(); return;
   }
-  if (k === 'hDn10') adj.h -= 10; if (k === 'hDn1') adj.h -= 1; if (k === 'hUp1') adj.h += 1; if (k === 'hUp10') adj.h += 10;
+  if (tapCam && tapCam.aim) {   // 내려다보기: ▼ = 땅이 더 아래 (눈높이 +), ▲ = 땅이 더 위 (눈높이 -)
+    if (k === 'hDn10') adj.eye += 10; if (k === 'hDn1') adj.eye += 1; if (k === 'hUp1') adj.eye -= 1; if (k === 'hUp10') adj.eye -= 10;
+    adj.eye = Math.max(3.5, adj.eye); $('eye').value = adj.eye;
+  } else { if (k === 'hDn10') adj.h -= 10; if (k === 'hDn1') adj.h -= 1; if (k === 'hUp1') adj.h += 1; if (k === 'hUp10') adj.h += 10; }
+  if (k === 'reset') { adj.rot = 0; adj.dist = 0; adj.midDist = 0; adj.h = 0; }
   if (k === 'rotL') adj.rot -= 1; if (k === 'rotR') adj.rot += 1;
   if (mode === 'mid') { if (k === 'near') adj.midDist -= 1; if (k === 'far') adj.midDist += 1; }
   else { if (k === 'near') adj.dist -= 5; if (k === 'far') adj.dist += 5; }
