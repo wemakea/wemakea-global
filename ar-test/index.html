@@ -29,6 +29,10 @@ button.on{background:#b8f5d0;color:#111}
 <div id="view"></div>
 <div id="info">북항 돔 아레나 AR 테스트 · 위메이커</div>
 <div id="cross"></div>
+<div id="pop" style="display:none;position:fixed;inset:0;z-index:20;background:#000;flex-direction:column">
+  <img id="popImg" alt="" style="flex:1;min-height:0;width:100%;object-fit:contain">
+  <div style="padding:14px 14px calc(14px + env(safe-area-inset-bottom))"><button id="popGo" style="width:100%;min-height:58px;font-size:18px">불러오는 중…</button></div>
+</div>
 <div id="ui">
   <div id="msg">돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.</div>
   <div class="row" id="modes">
@@ -98,6 +102,7 @@ if (Q.get('sd')) { adj.sd = +Q.get('sd'); adj.dist = 0; adj.rot = 0; }
 const saveAdj = () => { try { localStorage.setItem(KEY, JSON.stringify(adj)); } catch (e) {} };
 
 let mode = 'real';
+const VISIT = Q.get('visit') === '1';   // 실사단용: 포스터 → AR, 조정 버튼 없음
 const $ = id => document.getElementById(id);
 const msg = t => { $('msg').textContent = t; };
 
@@ -224,7 +229,7 @@ function layout() {
   anchorG.visible = true;
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
   const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m${adj.sd > 0 ? ` · 거리 ${adj.sd + adj.dist}m` : ` · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m`}` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
-  msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
+  msg(VISIT ? '북항 돔 아레나입니다. 지붕이 열리고 닫힙니다. 다시 맞추려면 부지 가운데를 보고 화면을 누르세요.' : `돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
 function onSelect() {
@@ -263,12 +268,14 @@ async function startAR() {
   $('modes').style.display = 'none'; $('start').parentElement.style.display = 'none';
   $('eyeRow').style.display = 'none'; $('sdRow').style.display = 'none';
   if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) { $('bNear').textContent = '가깝게 20m'; $('bFar').textContent = '멀리 20m'; }
-  $('adj').style.display = 'flex';
-  if (mode !== 'small') $('adj2').style.display = 'flex';
+  $('pop').style.display = 'none';
+  if (!VISIT) { $('adj').style.display = 'flex'; if (mode !== 'small') $('adj2').style.display = 'flex'; }
+  else $('roofRow').style.display = 'none';
   if (mode !== 'small' && adj.eye > 3) { const L = { hDn10: '땅 ▼10m', hDn1: '땅 ▼1m', hUp1: '땅 ▲1m', hUp10: '땅 ▲10m' }; document.querySelectorAll('#adj2 button').forEach(b => { if (L[b.dataset.a]) b.textContent = L[b.dataset.a]; }); }
   if (mode !== 'small') $('cross').style.display = 'block';
   if (mode === 'small') { $('bL').textContent = '◀ 15°'; $('bR').textContent = '15° ▶'; $('bNear').textContent = '작게'; $('bFar').textContent = '크게'; }
   if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
+  if (VISIT) msg('부지 한가운데 빈 땅에 십자선을 맞추고 화면을 한 번 누르세요.'); else
   if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) msg(`내려다보기 ${adj.eye}m, 거리 ${adj.sd}m: 십자선을 부지 가운데에 좌우만 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲, 거리는 가깝게/멀리로 맞추세요.`); else
   if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
   msg(mode === 'real'
@@ -287,6 +294,14 @@ $('sd').value = adj.sd || '';
 $('sd').addEventListener('input', e => { adj.sd = Math.max(0, parseFloat(e.target.value) || 0); adj.dist = 0; saveAdj(); });
 $('eye').addEventListener('input', e => { adj.eye = Math.max(0, parseFloat(e.target.value) || 0); saveAdj(); });
 $('start').onclick = startAR;
+if (VISIT) {
+  ['modes', 'eyeRow', 'sdRow'].forEach(id => $(id).style.display = 'none'); $('start').parentElement.style.display = 'none';
+  $('info').textContent = '북항 돔 아레나 AR';
+  $('popImg').src = 'poster' + (Q.get('poster') || '2') + '.jpg';
+  $('pop').style.display = 'flex';
+  $('popGo').onclick = () => { if (domeReady) startAR(); };
+  const wait = setInterval(() => { if (domeReady) { $('popGo').textContent = 'AR로 돔 보기'; clearInterval(wait); } }, 300);
+}
 $('roofBtn').addEventListener('click', e => {
   e.stopPropagation();
   if (!roofMov) return;
