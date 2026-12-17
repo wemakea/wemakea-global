@@ -313,6 +313,7 @@ const setMode = m => { mode = m; [['small','mSmall'],['mid','mMid'],['real','mRe
 $('mSmall').onclick = () => setMode('small');
 $('mMid').onclick = () => setMode('mid');
 $('mReal').onclick = () => setMode('real');
+if (['small','mid','real'].includes(Q.get('mode'))) setMode(Q.get('mode'));   // 링크로 모드 고정 (테이블 모형: ?mode=small)
 document.querySelectorAll('#adj button, #adj2 button').forEach(btn => btn.addEventListener('click', e => {
   e.stopPropagation();
   const k = btn.dataset.a;
