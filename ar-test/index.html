@@ -294,6 +294,7 @@ $('sd').value = adj.sd || '';
 $('sd').addEventListener('input', e => { adj.sd = Math.max(0, parseFloat(e.target.value) || 0); adj.dist = 0; saveAdj(); });
 $('eye').addEventListener('input', e => { adj.eye = Math.max(0, parseFloat(e.target.value) || 0); saveAdj(); });
 $('start').onclick = startAR;
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});   // 인터넷 없이도 다시 열리게
 if (VISIT) {
   ['modes', 'eyeRow', 'sdRow'].forEach(id => $(id).style.display = 'none'); $('start').parentElement.style.display = 'none';
   $('info').textContent = '북항 돔 아레나 AR';
