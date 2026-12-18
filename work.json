@@ -57,7 +57,7 @@
   "en": {
    "title": "BAT Korea Launch Event",
    "sub": "Global launch ceremony for the new CBN facility",
-   "body": "A global launch ceremony marking the official opening of BAT Korea's CBN facility and sharing its vision and business direction. The programme centred on an unveiling and tape-cutting, with a countdown performance and a staged running order. VIP protocol routes and positions were planned in detail, and English-language hosting, interpretation and multi-angle filming ran in parallel so that the message landed and was well recorded.",
+   "body": "A global launch ceremony marking the official opening of BAT Korea's CBN facility and sharing its vision and business direction. The programme centred on an unveiling and ribbon-cutting, with a countdown performance and a staged running order. VIP protocol routes and positions were planned in detail, and English-language hosting, interpretation and multi-angle filming ran in parallel so that the message landed and was well recorded.",
    "works": [
     "Event concept and launch ceremony planning",
     "Photo zone and brand graphic design",
@@ -68,9 +68,9 @@
    "venue": "BAT Korea Sacheon factory"
   },
   "cn": {
-   "title": "BAT Korea 发布会",
-   "sub": "新CBN工厂全球启用仪式",
-   "body": "为纪念BAT Korea CBN工厂正式启用、分享愿景与业务方向而举办的全球启用仪式。节目以揭幕和剪彩为中心，配合倒计时表演与分段式流程。我们细致规划VIP礼宾动线与站位，英文主持、翻译与多机位拍摄同步进行，让信息准确传达并完整记录。",
+   "title": "BAT Korea CBN 启用仪式",
+   "sub": "新CBN设施全球启用仪式",
+   "body": "为纪念BAT Korea CBN设施正式启用、分享愿景与业务方向而举办的全球启用仪式。节目以揭幕和剪彩为中心，配合倒计时表演与分段式流程。我们细致规划VIP礼宾动线与站位，英文主持、翻译与多机位拍摄同步进行，让信息准确传达并完整记录。",
    "works": [
     "活动概念与启用仪式策划",
     "拍照区与品牌图形设计",
@@ -214,7 +214,7 @@
   "tw": {
    "title": "Jellycat 快閃店 × Starfield",
    "sub": "品牌形象塑造與商品推廣",
-   "body": "我們負責 Starfield 河南 Jellycat 快閃店從概念到營運的全部工作。空間設計與室內施工呼應品牌活潑可愛的個性，並在動線上設置拍照機台區吸引訪客。社群媒體宣傳與現場攤位管理，也由我們一併執行。",
+   "body": "我們負責位於韓國京畿道河南市 Starfield Hanam 的 Jellycat 快閃店從概念到營運的全部工作。空間設計與室內施工呼應品牌活潑可愛的個性，並在動線上設置拍照機台區吸引訪客。社群媒體宣傳與現場攤位管理，也由我們一併執行。",
    "works": [
     "快閃店概念與空間設計",
     "品牌風格與室內施工",
@@ -222,7 +222,7 @@
    ],
    "client": "Jellycat",
    "year": "2023",
-   "venue": "Starfield 河南"
+   "venue": "Starfield Hanam（韓國京畿道河南市）"
   }
  },
  "C047": {
@@ -315,7 +315,7 @@
   "jp": {
    "title": "サープラスグローバル 半導体クラスター",
    "sub": "グローバル半導体装置ハブの竣工式",
-   "body": "サープラスグローバルが16年をかけて準備してきた半導体装置クラスターの第1期竣工を、龍仁市処仁区で祝いました。6階建て、延べ約68,000㎡の施設には、クリーンルーム、中古装置デモルーム、展示ホール、トレーニングセンターが入ります。ASML、KLA、韓国半導体産業協会などからゲストが出席し、2030年までに規模を5倍に拡張する計画が発表されました。",
+   "body": "サープラスグローバルが16年をかけて準備してきた半導体装置クラスターの第1期竣工を、龍仁市処仁区で祝いました。6階建て、約68,000㎡規模の施設には、クリーンルーム、中古装置デモルーム、展示ホール、トレーニングセンターが入ります。ASML、KLA、韓国半導体産業協会などからゲストが出席し、2030年までに規模を5倍に拡張する計画が発表されました。",
    "works": [
     "イベント演出・VIP応対",
     "式典空間とビジョン発表ステージ",
@@ -328,7 +328,7 @@
   "cn": {
    "title": "Surplus Global 半导体产业园",
    "sub": "全球半导体设备枢纽竣工典礼",
-   "body": "Surplus Global筹备16年的半导体设备产业园一期在韩国龙仁市处仁区竣工。这座6层、建筑面积约68,000㎡的设施内设有洁净室、二手设备演示室、展示厅和培训中心。ASML、KLA、韩国半导体产业协会等嘉宾出席，并发布了到2030年将规模扩大5倍的计划。",
+   "body": "Surplus Global筹备16年的半导体设备产业园一期在韩国龙仁市处仁区竣工。这座6层、规模约68,000㎡的设施内设有洁净室、二手设备演示室、展示厅和培训中心。ASML、KLA、韩国半导体产业协会等嘉宾出席，并发布了到2030年将规模扩大5倍的计划。",
    "works": [
     "活动演出与VIP接待",
     "典礼空间与愿景发布舞台",
@@ -402,7 +402,7 @@
     "Experience booths and performance programme",
     "Design production"
    ],
-   "client": "Pyeongtaek University RISE Center",
+   "client": "Pyeongtaek University RISE Project Group",
    "year": "2025",
    "venue": "Sinjang-dong streets, Pyeongtaek"
   },
