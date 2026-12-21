@@ -242,7 +242,8 @@ function layout() {
     const yaw = tapCam.yaw - THREE.MathUtils.degToRad((mid ? 0 : CFG.ang) + adj.rot);
     const d = mid ? 15 + adj.midDist : CFG.dist + adj.dist;
     if (tapCam.aim) {   // 높은 곳: 눈높이만큼 아래 땅과 십자선이 만나는 곳이 돔 중심 (눈높이를 바꾸면 조준선을 따라 거리, 높이가 같이 바뀜)
-      const gy = tapCam.pos.y - adj.eye;
+      let gy = tapCam.pos.y - adj.eye;
+      if (VISIT && adj.sd > 0 && tapCam.gyAim != null) gy = tapCam.gyAim;   // 방문객: 화살표 끝이 가리킨 땅 높이에 돔 바닥
       let p;
       if (adj.sd > 0) {   // 거리 지정: 멀리 낮은 각도에서도 손떨림에 거리가 안 흔들림
         const h = new THREE.Vector3(tapCam.ray.x, 0, tapCam.ray.z).normalize();
@@ -273,7 +274,9 @@ function onSelect() {
   if (mode !== 'small' && adj.eye > 3) {               // 높은 곳: 십자선이 가리키는 땅 위에 돔 중심
     const gy0 = pos.y - adj.eye;
     if (!(adj.sd > 0) && dir.y > -0.02) { msg('땅을 향해 아래로 기울여 십자선을 돔 중심이 될 곳에 맞춘 뒤 누르세요.'); return; }
-    tapCam = { pos, yaw, ray: dir.clone(), aim: true };
+    const hl = Math.hypot(dir.x, dir.z) || 1;
+    const gyAim = pos.y + Math.min(dir.y / hl, -0.0005) * (adj.sd > 0 ? adj.sd : 0);   // 정한 거리에서 화살표 끝이 닿는 높이
+    tapCam = { pos, yaw, ray: dir.clone(), aim: true, gyAim };
     layout(); return;
   }
   const hit = reticle.visible ? new THREE.Vector3().setFromMatrixPosition(reticle.matrix) : pos.clone().add(dir.multiplyScalar(1.5));
@@ -312,7 +315,7 @@ async function startAR() {
   if (VISIT) {   // 방문객: 안내 → 3초 뒤 자동 배치, 십자선, 원 없음
     $('ui').style.display = 'none'; $('info').style.display = 'none';
     if (mode === 'small') autoAt = performance.now() + 4000; else $('aim').style.display = 'block';
-    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '화살표 끝을 북항 부지 가운데에 맞추고', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '화면을 터치하면 돔이 나타납니다');
+    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '화살표 끝을 북항 부지 가운데 바닥에 맞추고', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '화면을 터치하면 돔이 나타납니다');
   } else
   if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) msg(`내려다보기 ${adj.eye}m, 거리 ${adj.sd}m: 십자선을 부지 가운데에 좌우만 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲, 거리는 가깝게/멀리로 맞추세요.`); else
   if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
