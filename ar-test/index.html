@@ -196,7 +196,7 @@ anchorG.add(placed);
 {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=23', g => {
+  loader.load('dome.glb?v=24', g => {
     const M = applyDomeMaterials(THREE, g.scene, null);
     const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
     roofMov = buildRoof(THREE, M.roof, steel2, { WALL: 42, RISE: 52, THETA: 13, mat: M.roof });
