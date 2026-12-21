@@ -98,9 +98,9 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=21';
+import { applyDomeMaterials } from './materials.js?v=22';
 import { buildInterior } from './interior.js?v=11';
-import { buildRoof } from './roof.js?v=18';
+import { buildRoof } from './roof.js?v=19';
 
 // ===== 설정값 (URL로 바꿀 수 있음: ?d=거리m&a=각도°) =====
 const Q = new URLSearchParams(location.search);
@@ -199,7 +199,7 @@ anchorG.add(placed);
   loader.load('dome.glb?v=21', g => {
     const M = applyDomeMaterials(THREE, g.scene, null);
     const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
-    roofMov = buildRoof(THREE, M.roof, steel2, { WALL: 56, RISE: 38, THETA: 13, tex: M.roof.map });
+    roofMov = buildRoof(THREE, M.roof, steel2, { WALL: 56, RISE: 38, THETA: 13, mat: M.roof });
     dome.add(g.scene, inside.group, roofMov.group, contactShadow());
     $('roofRow').style.display = 'flex';
     const domeCopy = dome.clone();

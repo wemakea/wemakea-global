@@ -10,7 +10,8 @@ export function buildRoof(THREE, _unused, steelMat, P = {}) {
   const ZE = (P.ZE ?? .72) * RB;
   const PHI = Math.atan2(Xr(ZE), DD) - TH - Math.PI / 180;   // 폭(각도) 일정: 반원통 조각
   let mat;
-  if (P.tex) mat = new THREE.MeshStandardMaterial({ map: P.tex, color: 0xdfe6ee, metalness: .82, roughness: .26, side: THREE.DoubleSide });
+  if (P.mat) mat = P.mat;
+  else if (P.tex) mat = new THREE.MeshStandardMaterial({ map: P.tex, color: 0xdfe6ee, metalness: .82, roughness: .26, side: THREE.DoubleSide });
   else {
     const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
     const gr = x.createLinearGradient(0, 0, 256, 0); gr.addColorStop(0, '#e9eef4'); gr.addColorStop(.5, '#cfd8e2'); gr.addColorStop(1, '#e9eef4');
