@@ -295,7 +295,7 @@ const pressBtn = e => {
   e.stopPropagation(); e.preventDefault();
   if (performance.now() - lastBtn < 600) return; lastBtn = performance.now();
   if (aiming) onSelect(true);
-  else { showAim(true); guide('점선 돔을 부지 위에 겹쳐 맞추고', '오른쪽 「터치」 버튼을 누르세요', 3000); }
+  else { anchorG.visible = false; showAim(true); guide('점선 돔을 부지 위에 겹쳐 맞추고', '오른쪽 「터치」 버튼을 누르세요', 3000); }
 };
 $('placeBtn').addEventListener('pointerup', pressBtn);
 $('placeBtn').addEventListener('click', pressBtn);
