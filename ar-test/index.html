@@ -280,11 +280,12 @@ function layout() {
   else msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
-let aiming = false;
+let aiming = false, ghostN = 0;
 const TAP_HTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b3d6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.4a1.5 1.5 0 0 1 2.4-1.8L9 15"/><path d="M5 4.5 3.5 3M10.5 2V1M16 4.5 17.5 3"/></svg>터치', AGAIN_HTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b3d6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시 놓기';
 function showAim(on) {   // 방문객: 점선, 화살표, 오른쪽 버튼
   aiming = on;
   for (const id of ['ghost', 'aim']) $(id).style.display = on ? 'block' : 'none';
+  $('ghost').style.visibility = 'hidden'; ghostN = 0;   // 실제 크기를 계산한 뒤에 보이기 (찌그러짐 방지)
   $('placeBtn').style.display = 'block';
   $('placeBtn').innerHTML = on ? TAP_HTML : AGAIN_HTML;
   $('placeBtn').classList.toggle('small', !on);   // 세운 뒤: 구석의 작은 '다시 놓기'만
@@ -420,9 +421,14 @@ renderer.setAnimationLoop((t, frame) => {
   if (domeReady && (frameN++ % 3 === 0)) inside.update(t);
   if (roofMov) roofMov.tick(performance.now());
   if (aiming && frame && adj.sd > 0) {   // 점선 돔 크기 = 실제로 세워질 돔 크기 (거리 sd 기준)
-    const P = renderer.xr.getCamera().projectionMatrix.elements;
+    const xc = renderer.xr.getCamera(), c0 = xc.cameras && xc.cameras[0];
+    const P = (c0 || xc).projectionMatrix.elements;
     const w = 125 * P[0] / adj.sd * innerWidth, h = 94 * P[5] / adj.sd * innerHeight / 2;
-    if (w > 4 && h > 2) { $('ghost').style.width = w.toFixed(0) + 'px'; $('ghost').style.height = h.toFixed(0) + 'px'; }
+    const ar = w / h;
+    if (c0 && w > 4 && h > 2 && ar > 1.2 && ar < 6) {
+      $('ghost').style.width = w.toFixed(0) + 'px'; $('ghost').style.height = h.toFixed(0) + 'px';
+      if (++ghostN === 3) $('ghost').style.visibility = 'visible';   // 3프레임 안정된 뒤 표시
+    }
   }
   if (autoAt && frame && performance.now() > autoAt && (mode !== 'small' || reticle.visible || performance.now() > autoAt + 6000)) { autoAt = 0; onSelect(); }
   if (frame && hitSource) {
