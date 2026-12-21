@@ -36,26 +36,19 @@ export function applyDomeMaterials(THREE, root, posterTex) {
   const crowdTex = new THREE.TextureLoader().load(new URL('./crowd.jpg?v=8', import.meta.url).href);
   crowdTex.colorSpace = THREE.SRGBColorSpace; crowdTex.wrapS = crowdTex.wrapT = THREE.MirroredRepeatWrapping; crowdTex.flipY = false;
   crowdTex.repeat.set(1.6, 1.6);
-  // 외벽: 은색 마름모 격자 (KV 이미지 기준) — 한 칸 = 둘레 약 6m, 높이 1/8
-  const glassTex = canvasTex(256, 256, (x, w, h) => {
-    const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#3e4a58'); gr.addColorStop(1, '#2b3440');
+  // 외벽 유리: 격자는 3D 철골이 맡고, 유리는 짙은 반사 유리 (KV 기준)
+  const glassTex = canvasTex(64, 256, (x, w, h) => {
+    const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8593a2'); gr.addColorStop(.5, '#5a6776'); gr.addColorStop(1, '#3e4855');
     x.fillStyle = gr; x.fillRect(0, 0, w, h);
-    x.fillStyle = 'rgba(150,175,200,.18)'; x.beginPath(); x.moveTo(w / 2, h * .2); x.lineTo(w * .8, h / 2); x.lineTo(w / 2, h * .8); x.lineTo(w * .2, h / 2); x.closePath(); x.fill();
-    x.lineCap = 'square';
-    for (const [lw, col] of [[30, '#8d969f'], [22, '#dfe4e9'], [8, '#f7f9fb']]) {
-      x.strokeStyle = col; x.lineWidth = lw; x.beginPath();
-      for (const [ax, ay, bx, by] of [[-w, 0, w, 2 * h], [0, 0, w, h], [0, -h, 2 * w, h], [w, 0, 0, h], [2 * w, 0, 0, 2 * h], [w, -h, -w, h]]) { x.moveTo(ax, ay); x.lineTo(bx, by); }
-      x.stroke();
-    }
-  }, 1, 8);
+  });
   // 지붕: 매끈한 흰 금속판 + 가는 줄눈 (한 칸 12m = 3m x 6m 판 8장)
   const roofPanel = canvasTex(512, 512, (x, w, h) => {
     const gr = x.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#f1f3f6'); gr.addColorStop(1, '#e2e7ec');
     x.fillStyle = gr; x.fillRect(0, 0, w, h);
     for (let i = 0; i < 4; i++) for (let j = 0; j < 2; j++) { x.fillStyle = `rgba(${Math.random() < .5 ? '255,255,255' : '160,170,185'},${(Math.random() * .08).toFixed(3)})`; x.fillRect(i * w / 4, j * h / 2, w / 4, h / 2); }
-    x.strokeStyle = 'rgba(105,116,130,.55)'; x.lineWidth = 2.5; x.beginPath();
+    x.strokeStyle = 'rgba(95,106,120,.7)'; x.lineWidth = 3; x.beginPath();
     for (let i = 0; i <= 4; i++) { x.moveTo(i * w / 4, 0); x.lineTo(i * w / 4, h); }
-    for (let j = 0; j <= 2; j++) { x.moveTo(0, j * h / 2); x.lineTo(w, j * h / 2); }
+    for (let j = 0; j <= 4; j++) { x.moveTo(0, j * h / 4); x.lineTo(w, j * h / 4); }
     x.stroke();
   });
   const M = {
@@ -70,8 +63,8 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     crowd: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8, side: THREE.DoubleSide }),
     floor: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8 }),
     poster: new THREE.MeshBasicMaterial({ map: posterTex, side: THREE.DoubleSide }),
-    glass: new THREE.MeshStandardMaterial({ map: glassTex, color: 0xffffff, metalness: .7, roughness: .3, side: THREE.DoubleSide }),
-    steel: new THREE.MeshStandardMaterial({ color: 0xe8ecf0, metalness: .85, roughness: .22, emissive: 0x2e3238 }),
+    glass: new THREE.MeshStandardMaterial({ map: glassTex, color: 0xffffff, metalness: .5, roughness: .22, side: THREE.DoubleSide }),
+    steel: new THREE.MeshStandardMaterial({ color: 0xeef1f4, metalness: .75, roughness: .25, emissive: 0x555a60 }),
     canopy: new THREE.MeshStandardMaterial({ color: 0xeef1f4, metalness: .3, roughness: .4, side: THREE.DoubleSide }),
     slab: new THREE.MeshStandardMaterial({ color: 0xe9dcc6, emissive: 0xffbf73, emissiveIntensity: .45, roughness: .6 }),
     innerwall: new THREE.MeshStandardMaterial({ map: conImg, emissive: 0xffffff, emissiveMap: conImg, emissiveIntensity: .45, roughness: .7 }),

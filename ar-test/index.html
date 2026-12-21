@@ -98,7 +98,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=22';
+import { applyDomeMaterials } from './materials.js?v=23';
 import { buildInterior } from './interior.js?v=11';
 import { buildRoof } from './roof.js?v=19';
 
@@ -196,7 +196,7 @@ anchorG.add(placed);
 {
   const loader = new GLTFLoader(); loader.setMeshoptDecoder(MeshoptDecoder);
   msg('돔 모델 불러오는 중…');
-  loader.load('dome.glb?v=21', g => {
+  loader.load('dome.glb?v=22', g => {
     const M = applyDomeMaterials(THREE, g.scene, null);
     const steel2 = M.steel.clone(); steel2.side = THREE.DoubleSide;
     roofMov = buildRoof(THREE, M.roof, steel2, { WALL: 56, RISE: 38, THETA: 13, mat: M.roof });
