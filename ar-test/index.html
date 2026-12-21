@@ -44,8 +44,16 @@ body.visit #cross:after{top:36px;height:4px;width:76px}
 #aim{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:bob 1s ease-in-out infinite}
 @keyframes bob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% - 10px))}}
 #ghost{display:none;position:fixed;left:50%;top:50%;width:33vw;height:19vh;transform:translate(-50%,-100%);pointer-events:none;overflow:visible;filter:drop-shadow(0 0 2px rgba(0,0,0,.85))}
-#placeBtn{display:none;position:fixed;right:calc(24px + env(safe-area-inset-right));top:70%;transform:translateY(-50%);z-index:31;width:120px;height:120px;border-radius:50%;border:0;background:#fff;color:#0b3d6e;font:800 20px/1.25 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);flex:none;padding:0}
-#placeBtn.small{width:84px;height:84px;font-size:15px;background:rgba(255,255,255,.55)}
+#placeBtn{display:none;position:fixed;right:calc(28px + env(safe-area-inset-right));top:70%;transform:translateY(-50%);z-index:31;width:112px;height:112px;border-radius:50%;border:0;background:#fff;color:#0b3d6e;font:800 17px/1 system-ui,sans-serif;box-shadow:0 6px 24px rgba(0,0,0,.45);flex:none;padding:0;animation:btnBlink 1.2s ease-in-out infinite}
+#placeBtn svg{display:block;margin:0 auto 6px}
+#placeBtn:before,#placeBtn:after{content:"";position:absolute;inset:0;border-radius:50%;border:3px solid #fff;animation:ring 1.6s ease-out infinite;pointer-events:none}
+#placeBtn:after{animation-delay:.8s}
+@keyframes ring{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
+@keyframes btnBlink{0%,100%{background:#fff}50%{background:#d6e9ff}}
+#placeBtn.small{width:76px;height:76px;font-size:14px;background:rgba(255,255,255,.6);animation:none}
+#placeBtn.small:before,#placeBtn.small:after{display:none}
+#aim{animation:bob 1s ease-in-out infinite,blinkA 1s ease-in-out infinite !important}
+@keyframes blinkA{0%,100%{opacity:1}50%{opacity:.25}}
 #info{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;font-size:13px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
 </style>
 </head>
@@ -54,7 +62,7 @@ body.visit #cross:after{top:36px;height:4px;width:76px}
 <div id="info">북항 돔 아레나 AR 테스트 · 위메이커</div>
 <div id="cross"></div>
 <svg id="ghost" viewBox="0 0 200 100" preserveAspectRatio="none"><path d="M6 100 C6 70 14 44 34 30 C58 12 142 12 166 30 C186 44 194 70 194 100" fill="rgba(255,255,255,.12)" stroke="#fff" stroke-width="3" stroke-dasharray="10 7" vector-effect="non-scaling-stroke"/><line x1="-25" y1="100" x2="225" y2="100" stroke="#fff" stroke-width="3" stroke-dasharray="10 7" vector-effect="non-scaling-stroke"/></svg>
-<button id="placeBtn">돔<br>세우기</button>
+<button id="placeBtn"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b3d6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.4a1.5 1.5 0 0 1 2.4-1.8L9 15"/><path d="M5 4.5 3.5 3M10.5 2V1M16 4.5 17.5 3"/></svg>터치</button>
 <div id="aim"><svg width="54" height="84" viewBox="0 0 70 110"><path d="M35 108 L6 62 H24 V4 H46 V62 H64 Z" fill="#fff" stroke="#0b3d6e" stroke-width="4" stroke-linejoin="round"/></svg></div>
 <div id="pop" style="display:none;position:fixed;inset:0;z-index:20;background:#000">
   <div id="popBox"><img id="popImg" alt="">
@@ -267,22 +275,23 @@ function layout() {
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
   const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m${adj.sd > 0 ? ` · 거리 ${adj.sd + adj.dist}m` : ` · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m`}` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
   if (VISIT && mode !== 'small') showAim(false);
-  if (VISIT) guide('북항 돔 아레나', mode === 'small' ? '테이블을 돌며 둘러보세요. 지붕이 천천히 열리고 닫힙니다.' : '지붕이 천천히 열리고 닫힙니다. 어긋나면 「다시 세우기」를 누르세요.', 7000);
+  if (VISIT) guide('북항 돔 아레나', mode === 'small' ? '테이블을 돌며 둘러보세요. 지붕이 천천히 열리고 닫힙니다.' : '지붕이 천천히 열리고 닫힙니다. 어긋나면 「다시」 버튼을 누르세요.', 7000);
   else msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
 let aiming = false;
+const TAP_HTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#0b3d6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11"/><path d="M12 10.5V9a1.5 1.5 0 0 1 3 0v2"/><path d="M15 10.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7l-2.2-3.4a1.5 1.5 0 0 1 2.4-1.8L9 15"/><path d="M5 4.5 3.5 3M10.5 2V1M16 4.5 17.5 3"/></svg>터치', AGAIN_HTML = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b3d6e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>다시';
 function showAim(on) {   // 방문객: 점선, 화살표, 오른쪽 버튼
   aiming = on;
   for (const id of ['ghost', 'aim']) $(id).style.display = on ? 'block' : 'none';
   $('placeBtn').style.display = 'block';
-  $('placeBtn').innerHTML = on ? '돔<br>세우기' : '다시<br>세우기';
+  $('placeBtn').innerHTML = on ? TAP_HTML : AGAIN_HTML;
   $('placeBtn').classList.toggle('small', !on);
 }
 $('placeBtn').addEventListener('beforexrselect', e => e.preventDefault());
 $('placeBtn').addEventListener('click', e => {
   e.stopPropagation();
-  if (aiming) onSelect(true); else { showAim(true); guide('점선 돔을 부지 위에 겹쳐 맞추고', '오른쪽 「돔 세우기」를 누르세요'); }
+  if (aiming) onSelect(true); else { showAim(true); guide('점선 돔을 부지 위에 겹쳐 맞추고', '오른쪽 「터치」 버튼을 누르세요'); }
 });
 function onSelect(fromBtn) {
   if (VISIT && mode !== 'small' && fromBtn !== true) return;   // 방문객: 화면 터치로는 안 놓임 (버튼만)
@@ -334,7 +343,7 @@ async function startAR() {
   if (VISIT) {   // 방문객: 안내 → 3초 뒤 자동 배치, 십자선, 원 없음
     $('ui').style.display = 'none'; $('info').style.display = 'none';
     if (mode === 'small') autoAt = performance.now() + 4000; else showAim(true);
-    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '점선 돔을 부지 위에 겹쳐 맞추고', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '오른쪽 「돔 세우기」를 누르세요');
+    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '점선 돔을 부지 위에 겹쳐 맞추고', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '오른쪽 「터치」 버튼을 누르세요');
   } else
   if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) msg(`내려다보기 ${adj.eye}m, 거리 ${adj.sd}m: 십자선을 부지 가운데에 좌우만 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲, 거리는 가깝게/멀리로 맞추세요.`); else
   if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
