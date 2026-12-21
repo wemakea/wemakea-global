@@ -68,7 +68,7 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     canopy: new THREE.MeshStandardMaterial({ color: 0xeef1f4, metalness: .3, roughness: .4, side: THREE.DoubleSide }),
     slab: new THREE.MeshStandardMaterial({ color: 0xe9dcc6, emissive: 0xffbf73, emissiveIntensity: .45, roughness: .6 }),
     innerwall: new THREE.MeshStandardMaterial({ map: conImg, emissive: 0xffffff, emissiveMap: conImg, emissiveIntensity: .45, roughness: .7 }),
-    truss: new THREE.MeshStandardMaterial({ color: 0x2a2f37, metalness: .6, roughness: .5 }),
+    truss: new THREE.MeshStandardMaterial({ visible: false }),   // 열린 지붕 아래 철골은 안 보이게
     ledsoft: new THREE.MeshBasicMaterial({ color: 0xffe6bf, toneMapped: false, side: THREE.DoubleSide }),
     ledstrip: new THREE.MeshBasicMaterial({ color: 0xfff1d6, toneMapped: false }),
     skylight: new THREE.MeshStandardMaterial({ color: 0x3d5873, metalness: .9, roughness: .08 }),
@@ -78,6 +78,7 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     trunk: new THREE.MeshStandardMaterial({ color: 0x6b5440 }),
   };
   root.traverse(o => {
+    if (/^(rail|truss|hole_end|hole_side)/.test(o.name)) o.visible = false;   // 열린 지붕 위아래 철골 아치, 트러스 숨김
     if (!o.isMesh) return;
     const fix = m => M[m.name] || m;
     o.material = Array.isArray(o.material) ? o.material.map(fix) : fix(o.material);
