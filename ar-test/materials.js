@@ -38,7 +38,7 @@ export function applyDomeMaterials(THREE, root, posterTex) {
   crowdTex.repeat.set(1.6, 1.6);
   // 외벽 유리: 격자는 3D 철골이 맡고, 유리는 짙은 반사 유리 (KV 기준)
   const glassTex = canvasTex(64, 256, (x, w, h) => {
-    const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#8593a2'); gr.addColorStop(.5, '#5a6776'); gr.addColorStop(1, '#3e4855');
+    const gr = x.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#c9d1da'); gr.addColorStop(.5, '#aab4bf'); gr.addColorStop(1, '#8f9aa6');
     x.fillStyle = gr; x.fillRect(0, 0, w, h);
   });
   // 지붕: 매끈한 흰 금속판 + 가는 줄눈 (한 칸 12m = 3m x 6m 판 8장)
@@ -63,7 +63,7 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     crowd: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8, side: THREE.DoubleSide }),
     floor: new THREE.MeshBasicMaterial({ map: crowdTex, color: 0xa8a2a8 }),
     poster: new THREE.MeshBasicMaterial({ map: posterTex, side: THREE.DoubleSide }),
-    glass: new THREE.MeshStandardMaterial({ map: glassTex, color: 0xffffff, metalness: .5, roughness: .22, side: THREE.DoubleSide }),
+    glass: new THREE.MeshStandardMaterial({ map: glassTex, color: 0xffffff, metalness: .35, roughness: .3, emissive: 0x3a4048, side: THREE.DoubleSide }),
     steel: new THREE.MeshStandardMaterial({ color: 0xeef1f4, metalness: .75, roughness: .25, emissive: 0x555a60 }),
     canopy: new THREE.MeshStandardMaterial({ color: 0xeef1f4, metalness: .3, roughness: .4, side: THREE.DoubleSide }),
     slab: new THREE.MeshStandardMaterial({ color: 0xe9dcc6, emissive: 0xffbf73, emissiveIntensity: .45, roughness: .6 }),
