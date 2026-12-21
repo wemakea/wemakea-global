@@ -41,8 +41,8 @@ body.visit #cross{top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;filter:d
 body.visit #cross:before,body.visit #cross:after{background:#fff}
 body.visit #cross:before{left:36px;width:4px;height:76px}
 body.visit #cross:after{top:36px;height:4px;width:76px}
-#aim{display:none;position:fixed;left:50%;top:calc(50% + 52px);transform:translateX(-50%);color:#fff;font:800 22px/1 system-ui,sans-serif;text-shadow:0 0 6px #000;pointer-events:none;animation:bob 1s ease-in-out infinite}
-@keyframes bob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-8px)}}
+#aim{display:none;position:fixed;left:50%;top:50%;transform:translate(-50%,-100%);pointer-events:none;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6));animation:bob 1s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translate(-50%,-100%)}50%{transform:translate(-50%,calc(-100% - 10px))}}
 #info{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;font-size:13px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
 </style>
 </head>
@@ -50,7 +50,7 @@ body.visit #cross:after{top:36px;height:4px;width:76px}
 <div id="view"></div>
 <div id="info">북항 돔 아레나 AR 테스트 · 위메이커</div>
 <div id="cross"></div>
-<div id="aim">▲ 부지 가운데</div>
+<div id="aim"><svg width="54" height="84" viewBox="0 0 70 110"><path d="M35 108 L6 62 H24 V4 H46 V62 H64 Z" fill="#fff" stroke="#0b3d6e" stroke-width="4" stroke-linejoin="round"/></svg></div>
 <div id="pop" style="display:none;position:fixed;inset:0;z-index:20;background:#000">
   <div id="popBox"><img id="popImg" alt="">
   <div id="tap"><span id="popGo">불러오는 중…</span></div></div>
@@ -311,9 +311,8 @@ async function startAR() {
   if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
   if (VISIT) {   // 방문객: 안내 → 3초 뒤 자동 배치, 십자선, 원 없음
     $('ui').style.display = 'none'; $('info').style.display = 'none';
-    autoAt = performance.now() + 5000;
-    if (mode !== 'small') { $('cross').style.display = 'block'; $('aim').style.display = 'block'; }
-    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '가운데 + 를 북항 부지에 맞춰 주세요', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '5초 뒤 돔이 나타납니다');
+    if (mode === 'small') autoAt = performance.now() + 4000; else $('aim').style.display = 'block';
+    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '화살표 끝을 북항 부지 가운데에 맞추고', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '화면을 터치하면 돔이 나타납니다');
   } else
   if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) msg(`내려다보기 ${adj.eye}m, 거리 ${adj.sd}m: 십자선을 부지 가운데에 좌우만 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲, 거리는 가깝게/멀리로 맞추세요.`); else
   if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
@@ -381,7 +380,6 @@ let frameN = 0, autoAt = 0;
 renderer.setAnimationLoop((t, frame) => {
   if (domeReady && (frameN++ % 3 === 0)) inside.update(t);
   if (roofMov) roofMov.tick(performance.now());
-  if (autoAt && VISIT && mode !== 'small') { const sec = Math.max(1, Math.ceil((autoAt - performance.now()) / 1000)); const tx = sec + '초 뒤 돔이 나타납니다'; if ($('gS').textContent !== tx) $('gS').textContent = tx; }
   if (autoAt && frame && performance.now() > autoAt && (mode !== 'small' || reticle.visible || performance.now() > autoAt + 6000)) { autoAt = 0; onSelect(); }
   if (frame && hitSource) {
     const ref = renderer.xr.getReferenceSpace();
