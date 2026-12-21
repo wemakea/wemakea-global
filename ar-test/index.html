@@ -275,7 +275,7 @@ function layout() {
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
   const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m${adj.sd > 0 ? ` · 거리 ${adj.sd + adj.dist}m` : ` · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m`}` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
   if (VISIT && mode !== 'small') showAim(false);
-  if (VISIT) guide('북항 돔 아레나', mode === 'small' ? '테이블을 돌며 둘러보세요. 지붕이 천천히 열리고 닫힙니다.' : '지붕이 천천히 열리고 닫힙니다. 어긋나면 「다시」 버튼을 누르세요.', 7000);
+  if (VISIT) guide('북항 돔 아레나', mode === 'small' ? '테이블을 돌며 둘러보세요. 지붕이 천천히 열리고 닫힙니다.' : '지붕이 천천히 열리고 닫힙니다. 다시 맞추려면 화면을 한 번 누르세요.', 7000);
   else msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
@@ -284,17 +284,22 @@ const TAP_HTML = '<svg width="34" height="34" viewBox="0 0 24 24" fill="none" st
 function showAim(on) {   // 방문객: 점선, 화살표, 오른쪽 버튼
   aiming = on;
   for (const id of ['ghost', 'aim']) $(id).style.display = on ? 'block' : 'none';
-  $('placeBtn').style.display = 'block';
-  $('placeBtn').innerHTML = on ? TAP_HTML : AGAIN_HTML;
-  $('placeBtn').classList.toggle('small', !on);
+  $('placeBtn').style.display = on ? 'block' : 'none';   // 세운 뒤에는 버튼도 숨김 (화면을 한 번 누르면 다시 맞추기)
 }
 $('placeBtn').addEventListener('beforexrselect', e => e.preventDefault());
-$('placeBtn').addEventListener('click', e => {
-  e.stopPropagation();
-  if (aiming) onSelect(true); else { showAim(true); guide('점선 돔을 부지 위에 겹쳐 맞추고', '오른쪽 「터치」 버튼을 누르세요'); }
-});
+let lastBtn = 0;
+const pressBtn = e => {
+  e.stopPropagation(); e.preventDefault();
+  if (performance.now() - lastBtn < 600) return; lastBtn = performance.now();
+  if (aiming) onSelect(true);
+};
+$('placeBtn').addEventListener('pointerup', pressBtn);
+$('placeBtn').addEventListener('click', pressBtn);
 function onSelect(fromBtn) {
-  if (VISIT && mode !== 'small' && fromBtn !== true) return;   // 방문객: 화면 터치로는 안 놓임 (버튼만)
+  if (VISIT && mode !== 'small' && fromBtn !== true) {   // 방문객: 화면 터치로는 안 놓임 (버튼만)
+    if (!aiming && performance.now() - lastBtn > 800) { showAim(true); guide('점선 돔을 부지 위에 겹쳐 맞추고', '오른쪽 「터치」 버튼을 누르세요'); }   // 세운 뒤 화면을 누르면 다시 맞추기
+    return;
+  }
   const xrCam = renderer.xr.getCamera();
   const pos = new THREE.Vector3(); xrCam.getWorldPosition(pos);
   const dir = new THREE.Vector3(); xrCam.getWorldDirection(dir);
