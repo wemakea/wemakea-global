@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>북항 돔 아레나 AR 테스트</title>
 <meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#000000">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box}
@@ -22,6 +24,18 @@ button.on{background:#b8f5d0;color:#111}
 #cross:before,#cross:after{content:"";position:absolute;background:#b8f5d0}
 #cross:before{left:21px;top:0;width:2px;height:44px}
 #cross:after{top:21px;left:0;height:2px;width:44px}
+#pop{cursor:pointer}
+#popImg{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+#tap{position:absolute;left:0;right:0;bottom:calc(5% + env(safe-area-inset-bottom));text-align:center;pointer-events:none}
+#tap span{display:inline-block;background:rgba(0,0,0,.55);color:#fff;font:700 clamp(16px,2.6vw,26px)/1.3 system-ui,sans-serif;padding:.55em 1.4em;border-radius:999px;letter-spacing:.02em}
+#tap.blink span{animation:blink 1.4s ease-in-out infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+#rot{display:none;position:absolute;inset:0;background:rgba(0,0,0,.82);color:#fff;font:700 20px/1.6 system-ui,sans-serif;text-align:center;align-items:center;justify-content:center;padding:24px}
+@media (orientation:portrait){#pop.land #rot{display:flex}}
+#guide{display:none;z-index:30;position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);width:min(560px,90vw);background:rgba(0,0,0,.68);border-radius:16px;padding:16px 20px;text-align:center;pointer-events:none;transition:opacity .8s}
+#guide b{display:block;font-size:clamp(17px,2.4vw,22px);margin-bottom:4px}
+#guide span{font-size:clamp(14px,1.9vw,17px);opacity:.9}
+#guide.hide{opacity:0}
 #info{position:fixed;top:0;left:0;right:0;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;font-size:13px;background:linear-gradient(rgba(0,0,0,.6),transparent);pointer-events:none}
 </style>
 </head>
@@ -29,10 +43,12 @@ button.on{background:#b8f5d0;color:#111}
 <div id="view"></div>
 <div id="info">북항 돔 아레나 AR 테스트 · 위메이커</div>
 <div id="cross"></div>
-<div id="pop" style="display:none;position:fixed;inset:0;z-index:20;background:#000;flex-direction:column">
-  <img id="popImg" alt="" style="flex:1;min-height:0;width:100%;object-fit:contain">
-  <div style="padding:14px 14px calc(14px + env(safe-area-inset-bottom))"><button id="popGo" style="width:100%;min-height:58px;font-size:18px">불러오는 중…</button></div>
+<div id="pop" style="display:none;position:fixed;inset:0;z-index:20;background:#000">
+  <img id="popImg" alt="">
+  <div id="tap"><span id="popGo">불러오는 중…</span></div>
+  <div id="rot">태블릿을 가로로 돌려 주세요</div>
 </div>
+<div id="guide"><b id="gT"></b><span id="gS"></span></div>
 <div id="ui">
   <div id="msg">돔 미리보기입니다. 아래에서 모드를 고르고 AR 시작을 누르세요.</div>
   <div class="row" id="modes">
@@ -74,7 +90,7 @@ button.on{background:#b8f5d0;color:#111}
 </div>
 
 <script type="importmap">
-{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}
+{"imports":{"three":"./lib/three.module.min.js","three/addons/":"./lib/jsm/"}}
 </script>
 <script type="module">
 import * as THREE from 'three';
@@ -105,6 +121,12 @@ let mode = 'real';
 const VISIT = Q.get('visit') === '1';   // 실사단용: 포스터 → AR, 조정 버튼 없음
 const $ = id => document.getElementById(id);
 const msg = t => { $('msg').textContent = t; };
+let guideT = 0;
+const guide = (t, sub, ms) => {   // 방문객용 화면 위 안내 (ms 뒤 사라짐)
+  clearTimeout(guideT); $('gT').textContent = t; $('gS').textContent = sub || '';
+  $('guide').style.display = 'block'; $('guide').classList.remove('hide');
+  if (ms) guideT = setTimeout(() => $('guide').classList.add('hide'), ms);
+};
 
 // ===== 렌더러, 장면 =====
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
@@ -195,6 +217,7 @@ const reticle = new THREE.Mesh(
   new THREE.MeshBasicMaterial({ color: 0xb8f5d0 })
 );
 reticle.matrixAutoUpdate = false; reticle.visible = false; scene.add(reticle);
+if (VISIT) reticle.material.visible = false;   // 방문객: 초록 원 안 보이게 (위치 계산은 그대로)
 
 let hitSource = null, groundY = null;
 
@@ -229,7 +252,8 @@ function layout() {
   anchorG.visible = true;
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
   const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m${adj.sd > 0 ? ` · 거리 ${adj.sd + adj.dist}m` : ` · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m`}` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
-  msg(VISIT ? '북항 돔 아레나입니다. 지붕이 열리고 닫힙니다. 다시 맞추려면 부지 가운데를 보고 화면을 누르세요.' : `돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
+  if (VISIT) guide('북항 돔 아레나', mode === 'small' ? '테이블을 돌며 둘러보세요. 지붕이 천천히 열리고 닫힙니다.' : '지붕이 천천히 열리고 닫힙니다. 위치가 어긋나면 부지 쪽을 보고 화면을 한 번 터치하세요.', 7000);
+  else msg(`돔 배치 완료${extra}. 다시 맞추려면 화면을 한 번 더 누르세요.`);
 }
 
 function onSelect() {
@@ -253,6 +277,7 @@ async function startAR() {
   if (!domeReady) { msg('돔 모델을 아직 불러오는 중입니다. 잠시 후 다시 눌러 주세요.'); return; }
   if (!navigator.xr || !(await navigator.xr.isSessionSupported('immersive-ar').catch(() => false))) {
     msg('이 기기나 브라우저는 AR을 지원하지 않습니다. 갤럭시 크롬에서 열고, "Google Play 서비스 AR"이 설치돼 있는지 확인하세요.');
+    if (VISIT) guide('이 기기는 AR을 지원하지 않습니다', '진행 요원에게 말씀해 주세요.');
     return;
   }
   let session;
@@ -260,7 +285,7 @@ async function startAR() {
     session = await navigator.xr.requestSession('immersive-ar', {
       requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: document.body }
     });
-  } catch (e) { msg('AR을 시작하지 못했습니다: ' + e.message); return; }
+  } catch (e) { msg('AR을 시작하지 못했습니다: ' + e.message); if (VISIT) guide('AR을 시작하지 못했습니다', '화면을 다시 터치해 주세요.', 4000); return; }
   preview.visible = false; orbit.enabled = false; orbit.autoRotate = false;
   if (mode === 'real') scene.fog = new THREE.FogExp2(0xc9cdd3, +(Q.get('haze') ?? 0.0007)); // 멀리 있는 실제 건물처럼 살짝 뿌옇게 (700m에서 약 20%)
   renderer.xr.setReferenceSpaceType('local');
@@ -272,10 +297,14 @@ async function startAR() {
   if (!VISIT) { $('adj').style.display = 'flex'; if (mode !== 'small') $('adj2').style.display = 'flex'; }
   else $('roofRow').style.display = 'none';
   if (mode !== 'small' && adj.eye > 3) { const L = { hDn10: '땅 ▼10m', hDn1: '땅 ▼1m', hUp1: '땅 ▲1m', hUp10: '땅 ▲10m' }; document.querySelectorAll('#adj2 button').forEach(b => { if (L[b.dataset.a]) b.textContent = L[b.dataset.a]; }); }
-  if (mode !== 'small') $('cross').style.display = 'block';
+  if (mode !== 'small' && !VISIT) $('cross').style.display = 'block';
   if (mode === 'small') { $('bL').textContent = '◀ 15°'; $('bR').textContent = '15° ▶'; $('bNear').textContent = '작게'; $('bFar').textContent = '크게'; }
   if (mode === 'mid') { $('bNear').textContent = '가깝게 1m'; $('bFar').textContent = '멀리 1m'; }
-  if (VISIT) msg('부지 한가운데 빈 땅에 십자선을 맞추고 화면을 한 번 누르세요.'); else
+  if (VISIT) {   // 방문객: 안내 → 3초 뒤 자동 배치, 십자선, 원 없음
+    $('ui').style.display = 'none'; $('info').style.display = 'none';
+    autoAt = performance.now() + 4000;
+    guide(mode === 'small' ? '테이블 위를 비춰 주세요' : '북항 부지 쪽을 바라봐 주세요', mode === 'small' ? '태블릿을 천천히 움직이면 잠시 뒤 돔 모형이 나타납니다.' : '태블릿을 들고 그대로 잠시 기다리면 돔이 나타납니다.');
+  } else
   if (mode !== 'small' && adj.eye > 3 && adj.sd > 0) msg(`내려다보기 ${adj.eye}m, 거리 ${adj.sd}m: 십자선을 부지 가운데에 좌우만 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲, 거리는 가깝게/멀리로 맞추세요.`); else
   if (mode !== 'small' && adj.eye > 3) msg(`내려다보기 ${adj.eye}m: 십자선을 아래 땅의 돔 중심 위치에 맞추고 화면을 누르세요. 돔 밑단이 뜨거나 묻히면 ▼▲로 맞추세요.`); else
   msg(mode === 'real'
@@ -298,10 +327,12 @@ if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catc
 if (VISIT) {
   ['modes', 'eyeRow', 'sdRow'].forEach(id => $(id).style.display = 'none'); $('start').parentElement.style.display = 'none';
   $('info').textContent = '북항 돔 아레나 AR';
-  $('popImg').src = 'poster' + (Q.get('poster') || '2') + '.jpg';
-  $('pop').style.display = 'flex';
-  $('popGo').onclick = () => { if (domeReady) startAR(); };
-  const wait = setInterval(() => { if (domeReady) { $('popGo').textContent = 'AR로 돔 보기'; clearInterval(wait); } }, 300);
+  const pk = Q.get('poster') || 'kv';
+  $('popImg').src = pk === 'kv' ? 'kv.jpg' : 'poster' + pk + '.jpg';
+  $('pop').classList.add('land');
+  $('pop').style.display = 'block';
+  $('pop').onclick = () => { if (domeReady) startAR(); };
+  const wait = setInterval(() => { if (domeReady) { $('popGo').textContent = '화면을 터치해 주세요'; $('tap').classList.add('blink'); clearInterval(wait); } }, 300);
 }
 $('roofBtn').addEventListener('click', e => {
   e.stopPropagation();
@@ -335,10 +366,11 @@ document.querySelectorAll('#adj button, #adj2 button').forEach(btn => btn.addEve
 // 조정 버튼 터치가 AR 'select'로 같이 잡히지 않도록
 $('ui').addEventListener('beforexrselect', e => e.preventDefault());
 
-let frameN = 0;
+let frameN = 0, autoAt = 0;
 renderer.setAnimationLoop((t, frame) => {
   if (domeReady && (frameN++ % 3 === 0)) inside.update(t);
   if (roofMov) roofMov.tick(performance.now());
+  if (autoAt && frame && performance.now() > autoAt && (mode !== 'small' || reticle.visible || performance.now() > autoAt + 6000)) { autoAt = 0; onSelect(); }
   if (frame && hitSource) {
     const ref = renderer.xr.getReferenceSpace();
     const res = frame.getHitTestResults(hitSource);
