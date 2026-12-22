@@ -1,5 +1,5 @@
 // 북항 돔 AR — 한 번 열어 두면 인터넷 없이도 다시 열리게 (오프라인 캐시)
-const CACHE = 'dome-ar-v13';
+const CACHE = 'dome-ar-v14';
 const PRE = [
   './', './index.html', './manifest.json', './icon192.png', './icon512.png', './kv.jpg',
   './materials.js?v=29', './interior.js?v=11', './roof.js?v=19', './dome.glb?v=24',
