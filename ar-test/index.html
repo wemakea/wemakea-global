@@ -286,8 +286,8 @@ function layout() {
     }
   }
   anchorG.visible = true;
-  {   // 해를 보는 사람 왼쪽 뒤 위에 둠 (어디서 봐도 돔 앞면에 아침 햇빛)
-    const v = new THREE.Vector3(-150, 200, 380).applyAxisAngle(new THREE.Vector3(0, 1, 0), tapCam ? tapCam.yaw : 0);
+  {   // 아침 9시 반 해: 서쪽을 보는 사람의 왼쪽 뒤(남동), 고도 약 20도
+    const v = new THREE.Vector3(-330, 170, 330).applyAxisAngle(new THREE.Vector3(0, 1, 0), tapCam ? tapCam.yaw : 0);
     sun.target.position.copy(anchorG.position); sun.position.copy(anchorG.position).add(v);
   }
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
