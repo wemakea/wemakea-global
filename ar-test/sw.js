@@ -1,12 +1,12 @@
 // 북항 돔 AR — 한 번 열어 두면 인터넷 없이도 다시 열리게 (오프라인 캐시)
-const CACHE = 'dome-ar-v16';
+const CACHE = 'dome-ar-v17';
 const PRE = [
   './', './index.html', './manifest.json', './icon192.png', './icon512.png', './kv.jpg',
   './materials.js?v=31', './interior.js?v=11', './roof.js?v=19', './dome.glb?v=24',
   './tex_roof.jpg?v=1', './tex_lobby.jpg?v=1', './tex_concourse.jpg?v=1', './crowd.jpg?v=8',
   './poster1.jpg', './poster2.jpg', './poster3.jpg', './view.html', './view_closed.jpg', './view_open.jpg',
   './lib/three.module.min.js', './lib/jsm/controls/OrbitControls.js', './lib/jsm/environments/RoomEnvironment.js',
-  './lib/jsm/loaders/GLTFLoader.js', './lib/jsm/libs/meshopt_decoder.module.js', './lib/jsm/utils/BufferGeometryUtils.js',
+  './lib/jsm/loaders/GLTFLoader.js', './lib/jsm/libs/meshopt_decoder.module.js', './lib/jsm/utils/BufferGeometryUtils.js', './lib/jsm/webxr/XREstimatedLight.js',
 ];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRE.map(u => c.add(u).catch(() => null)))).then(() => self.skipWaiting()));

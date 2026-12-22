@@ -118,6 +118,7 @@ body.visit #cross:after{top:36px;height:4px;width:76px}
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { XREstimatedLight } from 'three/addons/webxr/XREstimatedLight.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { applyDomeMaterials } from './materials.js?v=31';
@@ -175,10 +176,26 @@ function morningSky() {
   return new THREE.PMREMGenerator(renderer).fromScene(sc, 0.02).texture;
 }
 scene.environment = Q.get('env') === 'room' ? new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture : morningSky();
-scene.add(new THREE.HemisphereLight(0xd3deea, 0x5a5f66, .6));
+const hemi = new THREE.HemisphereLight(0xd3deea, 0x5a5f66, .6); scene.add(hemi);
 const sun = new THREE.DirectionalLight(0xffdcb4, 2.3);   // 아침 해: 따뜻하고 낮게
 sun.position.set(-300, 180, 340);
 scene.add(sun); scene.add(sun.target);
+// 실제 주변 빛 읽기 (안드로이드 크롬 AR): 카메라로 본 주변 풍경을 돔에 비추고, 실제 해 방향과 밝기를 따름
+// 내일 아침에 켜면 그 시각의 아침 빛이 그대로 들어감. 지원 안 되면 위의 아침 하늘과 해를 그대로 씀
+const skyEnv = scene.environment;
+const xrLight = new XREstimatedLight(renderer, true);
+let estOn = false;
+if (Q.get('est') !== '0') {
+  xrLight.addEventListener('estimationstart', () => {
+    estOn = true; scene.add(xrLight);
+    sun.intensity = 0.9; hemi.intensity = 0.25;   // 실제 빛 위에 아침 해를 살짝만 더함
+    if (xrLight.environment) scene.environment = xrLight.environment;
+  });
+  xrLight.addEventListener('estimationend', () => {
+    estOn = false; scene.remove(xrLight);
+    sun.intensity = 2.3; hemi.intensity = 0.6; scene.environment = skyEnv;
+  });
+}
 
 // ===== 돔 모델: Blender로 만든 GLB (부산시 포스터 형태, 중심 원점, 바닥 y=0, 단위 m, 앞쪽 +z) =====
 function contactShadow() {
@@ -350,7 +367,7 @@ async function startAR() {
   let session;
   try {
     session = await navigator.xr.requestSession('immersive-ar', {
-      requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay'], domOverlay: { root: document.body }
+      requiredFeatures: ['hit-test'], optionalFeatures: ['dom-overlay', 'light-estimation'], domOverlay: { root: document.body }
     });
   } catch (e) { msg('AR을 시작하지 못했습니다: ' + e.message); if (VISIT) guide('AR을 시작하지 못했습니다', '화면을 다시 터치해 주세요.', 4000); return; }
   preview.visible = false; orbit.enabled = false; orbit.autoRotate = false;
