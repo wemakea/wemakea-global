@@ -120,7 +120,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { applyDomeMaterials } from './materials.js?v=29';
+import { applyDomeMaterials } from './materials.js?v=30';
 import { buildInterior } from './interior.js?v=11';
 import { buildRoof } from './roof.js?v=19';
 
@@ -156,16 +156,29 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
 renderer.xr.enabled = true;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.05;
+renderer.toneMappingExposure = 0.95;
 $('view').appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(50, innerWidth / innerHeight, 0.05, 4000);
-scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
-scene.add(new THREE.HemisphereLight(0xffffff, 0x445566, .7));
-const sun = new THREE.DirectionalLight(0xfff4e6, 1.8);
-sun.position.set(200, 300, 150);
-scene.add(sun);
+// 아침 자연광: 하늘 반사(위 푸른 회색, 지평선 따뜻한 빛, 아래 땅색) + 낮은 해 + 하늘빛
+function morningSky() {
+  const c = document.createElement('canvas'); c.width = 64; c.height = 256;
+  const x = c.getContext('2d'), g = x.createLinearGradient(0, 0, 0, 256);
+  g.addColorStop(0, '#7f9cbb'); g.addColorStop(.38, '#b9c8d8'); g.addColorStop(.49, '#f2dcc0'); g.addColorStop(.52, '#c9c2b6'); g.addColorStop(.6, '#6b7178'); g.addColorStop(1, '#3d4248');
+  x.fillStyle = g; x.fillRect(0, 0, 64, 256);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+  const sc = new THREE.Scene();
+  sc.add(new THREE.Mesh(new THREE.SphereGeometry(50, 32, 16), new THREE.MeshBasicMaterial({ map: t, side: THREE.BackSide })));
+  const sunDisc = new THREE.Mesh(new THREE.SphereGeometry(4, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(6, 5, 3.6) }));
+  sunDisc.position.set(-30, 16, 34); sc.add(sunDisc);
+  return new THREE.PMREMGenerator(renderer).fromScene(sc, 0.02).texture;
+}
+scene.environment = Q.get('env') === 'room' ? new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture : morningSky();
+scene.add(new THREE.HemisphereLight(0xd3deea, 0x5a5f66, .6));
+const sun = new THREE.DirectionalLight(0xffdcb4, 2.3);   // 아침 해: 따뜻하고 낮게
+sun.position.set(-300, 180, 340);
+scene.add(sun); scene.add(sun.target);
 
 // ===== 돔 모델: Blender로 만든 GLB (부산시 포스터 형태, 중심 원점, 바닥 y=0, 단위 m, 앞쪽 +z) =====
 function contactShadow() {
@@ -273,6 +286,10 @@ function layout() {
     }
   }
   anchorG.visible = true;
+  {   // 해를 보는 사람 왼쪽 뒤 위에 둠 (어디서 봐도 돔 앞면에 아침 햇빛)
+    const v = new THREE.Vector3(-300, 180, 340).applyAxisAngle(new THREE.Vector3(0, 1, 0), tapCam ? tapCam.yaw : 0);
+    sun.target.position.copy(anchorG.position); sun.position.copy(anchorG.position).add(v);
+  }
   inside.setScale(placed.scale.x); people.mat.size = .75 * placed.scale.x;
   const extra = mode === 'small' ? ` · 가로 ${adj.deskSize}cm (1/${Math.round(CFG.W * 100 / adj.deskSize)})` : ` · ${tapCam.aim ? `내 눈높이 ${adj.eye}m${adj.sd > 0 ? ` · 거리 ${adj.sd + adj.dist}m` : ` · 앞뒤 ${mode === 'mid' ? adj.midDist : adj.dist}m`}` : `거리 ${mode === 'mid' ? 15 + adj.midDist : CFG.dist + adj.dist}m`} · 보정 ${adj.rot >= 0 ? '+' : ''}${adj.rot}°${tapCam.aim ? '' : ` · 높이 ${adj.h >= 0 ? '+' : ''}${adj.h}m`}`;
   if (VISIT && mode !== 'small') showAim(false);
@@ -337,7 +354,7 @@ async function startAR() {
     });
   } catch (e) { msg('AR을 시작하지 못했습니다: ' + e.message); if (VISIT) guide('AR을 시작하지 못했습니다', '화면을 다시 터치해 주세요.', 4000); return; }
   preview.visible = false; orbit.enabled = false; orbit.autoRotate = false;
-  if (mode === 'real') scene.fog = new THREE.FogExp2(0xc9cdd3, +(Q.get('haze') ?? 0.0007)); // 멀리 있는 실제 건물처럼 살짝 뿌옇게 (700m에서 약 20%)
+  if (mode === 'real') scene.fog = new THREE.FogExp2(0xd6d4ce, +(Q.get('haze') ?? 0.0008)); // 멀리 있는 실제 건물처럼 살짝 뿌옇게 (700m에서 약 20%)
   renderer.xr.setReferenceSpaceType('local');
   await renderer.xr.setSession(session);
   $('modes').style.display = 'none'; $('start').parentElement.style.display = 'none';

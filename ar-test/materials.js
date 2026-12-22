@@ -55,7 +55,7 @@ export function applyDomeMaterials(THREE, root, posterTex) {
     plaza: new THREE.MeshStandardMaterial({ color: 0x9c998f, roughness: .95 }),
     roofin: new THREE.MeshStandardMaterial({ color: 0x3a3f48, roughness: .8, side: THREE.DoubleSide }),
     white: new THREE.MeshStandardMaterial({ color: 0xf2f4f6, metalness: .3, roughness: .35 }),
-    lobby: new THREE.MeshStandardMaterial({ map: lobImg, emissive: 0xffffff, emissiveMap: lobImg, emissiveIntensity: .55, roughness: .3, metalness: .1, side: THREE.DoubleSide }),
+    lobby: new THREE.MeshStandardMaterial({ map: lobImg, emissive: 0xffffff, emissiveMap: lobImg, emissiveIntensity: .22, roughness: .15, metalness: .3, color: 0xc8ccd2, side: THREE.DoubleSide }),
     bandglass: new THREE.MeshStandardMaterial({ color: 0x6e7f93, metalness: .6, roughness: .25, side: THREE.DoubleSide }),
     lattice: new THREE.MeshStandardMaterial({ color: 0xf4f6f8, metalness: .3, roughness: .35, emissive: 0x444a50 }),
     roof: new THREE.MeshStandardMaterial({ map: roofPanel, color: 0xe9edf1, metalness: .55, roughness: .28, side: THREE.DoubleSide }),
